@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f0ebe3">
+  <title>Atlas des espaces · Agrégation — Samuel Chan-ashing</title>
+  <meta name="description" content="Carte interactive de 31 notions en algèbre, mesure, topologie et analyse. Explore les liens entre espaces, leurs définitions, exemples et contre-exemples.">
+  <link rel="canonical" href="https://samuelchan-ashing.github.io/atlas-espaces.html">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/site.css?v=202611141106">
+  <style>
+/* L’atlas partage les caractères, matières et couleurs du site. */
+:root {
+  --top: calc(76px + var(--safe-t));
+  --side: clamp(356px,30vw,460px);
+  --layer: #fffdf9;
+  --read: #413b34;
+  --quiet: #665e56;
+  --panel-shadow: 0 10px 38px rgb(52 32 19 / 12%);
+  --root: #4b3317;
+  --gold: #f3d9a4;
+}
+:root[data-theme=dark] {
+  --layer: #43352a;
+  --read: #f1e8df;
+  --quiet: #d3c6b8;
+  --panel-shadow: 0 10px 38px rgb(8 4 2 / 28%);
+  --root: #261b12;
+}
+html,body { height:100%; overflow:hidden }
+body { min-height:0; height:100dvh; font-size:16px; line-height:1.48 }
+button,input,select { color:inherit; font:inherit }
+button,select { cursor:pointer }
+button { display:inline-flex; align-items:center; justify-content:center; gap:8px; line-height:1.3; white-space:nowrap; transition:background .16s, color .16s, box-shadow .16s, transform .16s }
+button:disabled { opacity:.45; cursor:default }
+svg { display:block; width:20px; height:20px; flex:none }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%) }
+h1,h2,h3,p { margin:0 }
+h1 { display:flex; align-items:center; line-height:1 }
+header {
+ position:relative; z-index:10; height:var(--top); display:flex; align-items:center; gap:16px;
+ padding:var(--safe-t) max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));
+}
+#brand { flex-direction:column; gap:2px; align-items:start; font-size:clamp(20px,1.8vw,25px); line-height:1.15; letter-spacing:-.04em; font-weight:770 }
+#brand small { color:var(--quiet); font-size:11px; font-weight:650; letter-spacing:.075em; text-transform:uppercase }
+.actions { margin-left:auto }
+.actions #compare,.actions #guide { width:auto; padding:0 15px; font-size:15px; font-weight:580; letter-spacing:-.014em; display:flex }
+.actions button:not([data-action]) svg { color:var(--accent-2) }
+#finder {
+ position:absolute; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:4px;
+ padding:0 12px 0 10px; height:44px; width:clamp(285px,30vw,448px);
+ background:var(--surface); border-radius:24px; color:var(--quiet)
+}
+#finder:focus-within { background:var(--layer); box-shadow:0 0 0 2px var(--accent) }
+#finder input { outline:none; width:100%; height:100%; font-size:1rem; border:0; background:transparent; min-width:0; color:var(--label); padding:0 4px; appearance:none }
+#finder input::placeholder { color:var(--quiet); opacity:1 }
+input::-webkit-search-cancel-button { display:none }
+kbd { font:inherit; line-height:21px; font-size:14px; min-width:24px; height:24px; text-align:center; border-radius:7px; background:var(--card-hi) }
+#loupe { padding:5px }
+#cancel { display:none }
+#finder.open #cancel { display:flex }
+#finder.open kbd { display:none }
+#results {
+ position:absolute; top:calc(100% + 10px); left:0; width:100%; max-height:min(65dvh,530px); padding:7px;
+ background:var(--layer); border-radius:20px; box-shadow:var(--glass-shadow); overflow:auto; overscroll-behavior:contain
+}
+#results button { border-radius:13px; width:100%; justify-content:flex-start; gap:10px; padding:9px; text-align:left; white-space:normal; color:var(--label) }
+#results button[aria-selected=true] { background:var(--glass-active-bg) }
+#results .figure { height:34px; width:34px; color:var(--pen) }
+#results p { margin:12px }
+
+/* Les quatre familles conservent une couleur sur toute la carte. */
+.a { --pen:#aa2947; --caption:#8d1935; --wash:#fdf1f1 }
+.m { --pen:#167358; --caption:#155f4e; --wash:#eef7ef }
+.t { --pen:#764896; --caption:#623779; --wash:#f8f1fa }
+.v { --pen:#2763a2; --caption:#204f84; --wash:#edf5fb }
+.e { --pen:#734f25; --caption:#603e19; --wash:#f5e5c9 }
+:root[data-theme=dark] .a { --pen:#ff94a6; --caption:#ffb6c3; --wash:#522d34 }
+:root[data-theme=dark] .m { --pen:#77d6af; --caption:#a0e3c9; --wash:#243e36 }
+:root[data-theme=dark] .t { --pen:#cfaaed; --caption:#dfbef5; --wash:#42314a }
+:root[data-theme=dark] .v { --pen:#8ebef5; --caption:#b5d7ff; --wash:#263c52 }
+:root[data-theme=dark] .e { --pen:#edc47c; --caption:#f7d8a2; --wash:#4c3a21 }
+:is(.a,.m,.t,.v,.e) {
+ --edge:color-mix(in srgb,var(--pen) 79%,var(--bg));
+ --border:color-mix(in srgb,var(--pen) 44%,var(--wash));
+}
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--pen); flex:none }
+main { width:100%; height:calc(100% - var(--top)); padding:0; position:relative; isolation:isolate; overflow:hidden }
+#map { position:absolute; inset:0; overflow:hidden; overflow:clip; outline:none; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none }
+#map:focus-visible { outline:2px solid var(--accent); outline-offset:-3px }
+#map.drag { cursor:grabbing }
+#world,#nodes { position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0 }
+#edges { position:absolute; left:0; top:0; width:1px; height:1px; overflow:visible }
+#bar { position:absolute; z-index:4; top:9px; left:0; right:0; display:flex; justify-content:center; pointer-events:none }
+#branches,.float { pointer-events:auto; border-radius:27px; display:flex; align-items:center }
+#branches { gap:2px; padding:4px; max-width:calc(100% - 24px); overflow:auto; scrollbar-width:none }
+#branches::-webkit-scrollbar { display:none }
+#branches button { border-radius:23px; font-size:.92rem; letter-spacing:-.01em; font-weight:550; height:38px; gap:8px; padding:0 16px; color:var(--on-glass); outline-offset:-3px }
+#branches button[aria-pressed=true] { color:var(--glass-active); background:var(--glass-active-bg); font-weight:650 }
+#branches button svg { width:18px; height:18px }
+.float { position:absolute; z-index:4; bottom:max(22px,var(--safe-b)); height:48px; font-weight:580; font-size:.95rem; letter-spacing:-.012em }
+#full { right:max(24px,env(safe-area-inset-right)); padding:0 18px; gap:10px }
+#full svg { color:var(--glass-active) }
+#full:hover { color:var(--glass-active) }
+#zoom { left:max(24px,env(safe-area-inset-left)); padding:4px; gap:1px }
+#zoom button,.close { width:40px; height:40px; border-radius:22px }
+#zoom #level { width:58px; font-size:.92rem; font-variant-numeric:tabular-nums }
+#zoom span { height:20px; width:1px; margin:0 4px; background:var(--sep) }
+#zoom #read { background:var(--glass-active-bg); color:var(--glass-active); font-size:14px; font-weight:650; width:50px }
+.hint { color:var(--quiet); pointer-events:none; position:absolute; bottom:max(22px,var(--safe-b)); left:50%; transform:translateX(-50%); font-size:13px; line-height:48px; white-space:nowrap }
+.withPanel .hint { display:none }
+@media(hover:hover) {
+ .actions button:hover,#zoom button:not(:disabled):hover,.close:hover,#branches button:not([aria-pressed=true]):hover,#results button:hover { background:var(--glass-press) }
+ #full:hover,#brand:hover,#zoom button:not(:disabled):hover,#loupe:hover { color:var(--glass-active) }
+}
+
+/* Nœuds, dessins et libellés de chaque flèche. */
+.node { position:absolute; display:flex; justify-content:flex-start; padding:0 14px; border-radius:19px; gap:12px; white-space:normal; background:var(--wash); border:1.5px solid var(--border); box-shadow:0 3px 8px rgb(44 31 16 / 5%); line-height:1.18; letter-spacing:-.032em; font-size:19.2px; font-weight:630; text-align:left; z-index:2; transition:box-shadow .18s,transform .18s,opacity .18s }
+.node .figure { height:56px; width:56px; flex:none; color:var(--pen) }
+.node .label { display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
+.node .notation { font:18px/1.22 var(--font-math); color:var(--caption); margin-top:4px; letter-spacing:0 }
+.node.long { font-size:17.5px; padding:0 11px; gap:9px }
+.node.long .figure { height:50px; width:50px }
+.node:is([data-node=topo],[data-node=precompact],[data-node=metrique],[data-node=sepa],[data-node=polonais],[data-node=separe]) { gap:8px; padding:0 11px }
+.node:is([data-node=topo],[data-node=precompact],[data-node=prehilbert]) { font-size:18px }
+.node:is([data-node=arcs],[data-node=evt],[data-node=norme]) { font-size:17px }
+.node[data-node=evt] .label { letter-spacing:-.04em }
+.node[data-node=algebre] .notation { font-size:17px }
+.node:is(:hover,:focus-visible,.selected) { z-index:4; box-shadow:0 0 0 2px var(--pen),0 8px 22px rgb(25 17 14 / 10%); transform:translateY(-2px) }
+.node.root { background:var(--root); color:var(--gold); flex-direction:column; justify-content:center; align-items:center; gap:3px; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 0 1px var(--root),0 5px 20px rgb(47 30 18 / 15%); font-size:18px; letter-spacing:-.015em; font-weight:540 }
+.node.root i { font:italic 64px/.98 var(--font-serif); margin-right:4px }
+.node.root:is(:hover,:focus-visible,.selected) { box-shadow:0 0 0 3px var(--accent),0 8px 22px rgb(66 27 33 / 18%) }
+.edge { color:var(--edge); transition:opacity .15s; cursor:pointer }
+.edge .line,.edge .target { pointer-events:stroke }
+.linklabel { font-weight:530; letter-spacing:-.02em; fill:var(--caption); font-size:17px; paint-order:stroke; stroke-width:7px; stroke-linejoin:round; stroke:var(--bg); pointer-events:all }
+.dim { opacity:.29 }
+.edge.dim { opacity:.17 }
+.edge:is(.active,:hover) path.line { stroke-width:3.4 }
+.edge.active .linklabel { font-weight:620 }
+.edge:hover .linklabel { fill:var(--pen); font-weight:640 }
+#edges[data-mode=tout] .linklabel { font-size:19.2px; font-weight:560 }
+#edges[data-mode=tout] .line { stroke-width:2.55px }
+#edges[data-mode=tout] .edge:is(:hover,.active) .line { stroke-width:3.75px }
+#edges[data-mode=tout] .edge:is(:hover,.active) .linklabel { font-weight:640 }
+.edge:focus-visible { outline:none; opacity:1 }
+#edges .edge:focus-visible .line { stroke:var(--pen); stroke-width:4.5px }
+#edges .edge:focus-visible .linklabel { fill:var(--pen); font-weight:690; text-decoration:underline }
+
+/* Fiches, recherche et comparaison. */
+#panel { position:absolute; right:16px; top:10px; bottom:16px; width:var(--side); background:var(--layer); border:1px solid var(--glass-border); border-radius:var(--r-big); box-shadow:var(--panel-shadow); display:flex; flex-direction:column; overflow:hidden; z-index:6 }
+.panelTop,.modalTitle { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none }
+.panelTop { padding:10px 12px 10px 23px; border-bottom:1px solid var(--sep) }
+.category { display:flex; align-items:center; gap:8px; font-size:.9rem; font-weight:640; color:var(--caption) }
+.close { color:var(--quiet); flex-shrink:0 }
+.scroll { overflow:auto; overscroll-behavior:contain; padding:22px 23px 24px; scrollbar-width:thin }
+.name { display:flex; align-items:center; gap:14px }
+.name .figure { height:63px; width:63px; background:var(--wash); padding:6px; border-radius:15px; color:var(--pen) }
+h2 { font-size:1.55rem; font-weight:740; line-height:1.18; letter-spacing:-.035em; text-wrap:balance }
+h3 { display:flex; align-items:center; gap:7px; font-size:1.03rem; font-weight:690; letter-spacing:-.014em; margin:21px 0 5px }
+h3 svg { height:18px; width:18px; color:var(--pen) }
+p { color:var(--read); line-height:1.54; overflow-wrap:anywhere }
+.symbol { margin-top:5px; color:var(--caption); font:1.13rem/1.35 var(--font-math) }
+p.intro { margin:16px 0; color:var(--label); font-size:1.05rem }
+.highlight { margin-top:20px; border-radius:16px; background:var(--wash); padding:14px 16px }
+.highlight h3 { margin:0 0 4px; color:var(--caption) }
+.neighbor { width:100%; font-size:1rem; border-top:1px solid var(--sep); align-items:flex-start; justify-content:flex-start; white-space:normal; text-align:left; padding:12px 0 }
+.neighbor .dot { margin-top:6px }
+.neighbor b { font-weight:610 }
+.neighbor span small { display:block; margin-top:3px; color:var(--quiet); font-size:.92rem; line-height:1.42 }
+.neighbor:hover b { color:var(--pen) }
+.panelBottom { padding:13px 20px; display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--sep) }
+.panelBottom button,.primary { flex:1; background:var(--primary); color:var(--on-primary); font-size:.95rem; font-weight:590; min-height:44px; border-radius:24px; padding:0 16px; white-space:normal }
+.panelBottom button:hover,.primary:hover { color:white; background:#9e1d40 }
+.withPanel #map,.withPanel #bar { right:calc(var(--side) + 22px) }
+.withPanel #full { right:calc(var(--side) + 43px) }
+dialog { padding:0; border:1px solid var(--glass-border); border-radius:var(--r-big); width:min(660px,94vw); max-width:94vw; max-height:88dvh; box-shadow:var(--glass-shadow); background:var(--layer); color:var(--label); overscroll-behavior:contain }
+dialog.wide { width:min(940px,94vw) }
+dialog::backdrop { background:rgba(38,23,11,.33); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px) }
+.modalTitle { position:sticky; top:0; background:var(--layer); z-index:2; padding:15px 19px 15px 26px; border-bottom:1px solid var(--sep) }
+.dialogBody { padding:22px 26px 26px }
+.dialogBody p+p { margin-top:12px }
+.dialogBody h3:first-child { margin-top:0 }
+.dialogBody details { margin-top:22px; border-top:1px solid var(--sep); padding-top:17px }
+summary { font-weight:600; cursor:pointer }
+details p { margin:13px 0 }
+details a { color:var(--accent-2); display:block; padding:5px 0; line-height:1.3; text-decoration:underline; text-underline-offset:3px }
+.choice,.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px }
+.choice label { position:relative; min-width:0; display:flex; align-items:center }
+.choice svg { position:absolute; right:11px; width:17px; pointer-events:none; color:var(--pen) }
+select { width:100%; text-overflow:ellipsis; border-radius:12px; appearance:none; background:var(--wash); color:var(--caption); border:1px solid var(--border); font-weight:600; padding:12px 34px 12px 12px }
+.pair section { min-width:0 }
+.pair .name { margin-bottom:16px }
+.pair .name h2 { font-size:1.23rem }
+.pair .figure { width:50px; height:50px }
+.pair .primary { margin-top:19px }
+#relation { margin:20px 0 23px; background:var(--surface); border-radius:16px; padding:16px }
+#relation strong { display:block; margin-bottom:4px }
+#relation .chain { font-size:.94rem; color:var(--accent-2); line-height:1.45; margin-top:7px }
+#relation .chain+p { margin-top:9px }
+
+@media(max-width:1160px) {
+ .hint,.actions button span,.withPanel #branches button:first-child span { display:none }
+ .actions #compare,.actions #guide { width:46px; padding:0 }
+ #branches button { padding:0 12px }
+ .withPanel #branches button { padding:0 9px }
+}
+@media(max-height:760px) {
+ :root { --top:calc(64px + var(--safe-t)) }
+ #bar { top:5px }
+ .float,.hint { bottom:max(12px,var(--safe-b)) }
+ #branches button { height:36px }
+}
+@media(min-width:821px) and (max-width:980px) {
+ .withPanel #zoom #read:not([hidden])+#level { display:none }
+ .withPanel #zoom { left:12px }
+ .withPanel #full { right:calc(var(--side) + 32px); padding:0 12px }
+ .withPanel #full svg { display:none }
+ .withPanel #branches button { font-size:13px; padding:0 7px; gap:4px }
+ .withPanel #branches button:last-child span { font-size:0 }
+ .withPanel #branches button:last-child span:after { content:"Vectoriels"; font-size:13px }
+}
+@media(max-width:910px) {
+ header { gap:10px; padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right)) }
+ #finder { position:relative; left:auto; transform:none; margin-left:auto; width:clamp(245px,32vw,300px) }
+ .actions { margin-left:0 }
+ .actions button,.actions #compare,.actions #guide { width:42px }
+}
+@media(max-width:820px) {
+ :root { --top:calc(68px + var(--safe-t)) }
+ #brand { font-size:19px }
+ #finder { width:42px; height:42px; padding:0; justify-content:center; background:none; color:var(--label) }
+ #finder input,#finder kbd { display:none }
+ #finder.open { position:absolute; inset:calc(var(--safe-t) + 10px) 12px auto; width:auto; margin:0; height:44px; padding:0 8px; z-index:20; background:var(--layer); justify-content:flex-start }
+ #finder.open input { display:block; font-size:16px }
+ #loupe { height:42px; width:42px }
+ #loupe svg { width:22px; height:22px }
+ #bar { top:8px }
+ #branches { gap:1px }
+ #branches button { font-size:14px; gap:6px; padding:0 9px; height:36px }
+ #panel { inset:auto 0 0 0; width:100%; height:53%; border-radius:22px 22px 0 0 }
+ .withPanel #map { bottom:53%; right:0 }
+ .withPanel #bar,.withPanel .float { display:none }
+ .panelTop { padding:5px 12px 5px 19px }
+ .scroll { padding:15px 18px 24px }
+ .panelBottom { padding:9px 16px max(9px,var(--safe-b)) }
+ .float { height:44px; bottom:max(15px,var(--safe-b)); font-size:14px }
+ #zoom { left:max(12px,env(safe-area-inset-left)) }
+ #zoom button { width:33px; height:36px }
+ #zoom #level { width:51px; font-size:14px }
+ #zoom span { margin:0 1px }
+ #full { right:max(12px,env(safe-area-inset-right)); padding:0 12px; gap:7px }
+ #full svg { width:18px }
+ .hint { display:none }
+}
+@media(max-width:610px) {
+ header { gap:6px; padding-inline:12px }
+ #brand { font-size:clamp(16px,4.55vw,19px) }
+ #brand small { font-size:10px }
+ .actions button[data-action=share],#branches button:first-child span,#zoom #read:not([hidden])+#level { display:none }
+ .actions button,.actions #compare,.actions #guide { width:40px }
+ #branches button:first-child { min-width:34px }
+ #branches .dot { width:8px; height:8px }
+ #branches button:last-child span { font-size:0 }
+ #branches button:last-child span:after { content:"Vectoriels"; font-size:14px }
+ .dialogBody { padding:16px }
+ .modalTitle { padding:12px 12px 12px 16px }
+ .pair { display:flex; flex-direction:column; gap:25px }
+ .pair section+section { padding-top:22px; border-top:1px solid var(--sep) }
+ h2 { font-size:1.35rem }
+ .name>div { min-width:0; overflow-wrap:anywhere }
+ .choice { grid-template-columns:1fr; gap:9px }
+ .choice select { padding:10px 30px 10px 12px }
+ .choice svg { right:10px }
+}
+@media(max-width:430px) {
+ header { gap:4px; padding-inline:10px }
+ #branches { max-width:calc(100% - 16px) }
+ #branches button { font-size:13px; padding:0 6px; gap:4px }
+ #branches button:last-child span:after { font-size:13px }
+ #branches button:first-child { min-width:30px }
+ #full { padding:0 10px }
+ #zoom button { width:31px }
+ #zoom #level { width:46px }
+}
+@media(max-width:390px) {
+ .actions button,.actions #compare,.actions #guide { width:36px }
+ #finder,#loupe { width:36px }
+ #full svg { display:none }
+ #zoom #read { width:44px }
+}
+@media(max-width:365px) {
+ header { padding-inline:7px }
+ #brand { white-space:normal; text-align:left; font-size:16px; max-width:105px; line-height:1.05 }
+ #brand small { display:none }
+ #branches button { padding:0 4px; gap:3px; font-size:12px }
+ #branches button:last-child span:after { font-size:12px }
+ #branches .dot { width:6px; height:6px }
+ #zoom { left:7px }
+ #zoom button { width:29px }
+ #full { right:7px; padding:0 8px; font-size:13px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+ :root { --top:calc(54px + var(--safe-t)) }
+ #panel { inset:5px max(5px,env(safe-area-inset-right)) 5px auto; width:46%; height:auto; border-radius:16px }
+ .withPanel #map { bottom:0; right:calc(46% + 6px + env(safe-area-inset-right)) }
+ .withPanel #bar,.withPanel .float { display:none }
+ .panelTop,.panelBottom { padding:4px 12px }
+ .panelBottom button { min-height:34px; font-size:14px }
+ #bar { top:1px }
+ .float { bottom:max(6px,var(--safe-b)) }
+}
+  </style>
+</head>
+<body data-page="atlas">
+<script src="assets/js/icons.js?v=202611141106"></script>
+<header>
+ <a class="glass circle-btn" href="agregation.html#atlas" aria-label="Retour à la rubrique Agrégation" title="Retour à la rubrique Agrégation"><svg class="icon" aria-hidden="true"><use href="#i-chev-l"/></svg></a>
+ <h1><button id="brand" title="Revenir à la carte complète" aria-label="Atlas des espaces, revenir à la carte complète"><small>Agrégation</small>Atlas des espaces</button></h1>
+ <div id="finder" role="search">
+  <button id="loupe" data-ico="search" aria-label="Rechercher un espace"></button>
+  <input id="query" type="search" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list" aria-label="Rechercher un espace" placeholder="Rechercher un espace…" autocomplete="off" spellcheck="false">
+  <kbd>/</kbd><button class="close" id="cancel" data-ico="close" aria-label="Fermer la recherche"></button>
+  <div id="results" role="listbox" aria-label="Espaces" hidden></div>
+ </div>
+ <div class="actions pill-btns glass">
+  <button id="compare" data-ico="compare" aria-label="Comparer deux espaces" title="Comparer deux espaces"><span>Comparer</span></button>
+  <button id="guide" data-ico="guide" aria-label="Guide de lecture" title="Guide de lecture"><span>Guide</span></button>
+  <button type="button" data-action="theme" aria-label="Mode sombre" title="Changer de thème"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  <button type="button" data-action="share" aria-label="Partager la carte" title="Partager la carte"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg></button>
+ </div>
+</header>
+<noscript>Active JavaScript pour explorer l’Atlas des espaces.</noscript>
+<main>
+ <div id="map" role="region" aria-label="Carte interactive des structures" tabindex="0">
+  <div id="world"><div id="nodes"></div><svg id="edges" role="group" aria-label="Passages entre les notions" width="1" height="1" overflow="visible"></svg></div>
+ </div>
+ <div id="bar"><nav aria-label="Vues de la carte" id="branches" class="glass"></nav></div>
+ <div id="zoom" class="float glass">
+  <button id="minus" data-ico="minus" aria-label="Zoom arrière" title="Zoom arrière (−)"></button>
+  <button id="read" title="Zoom de lecture à 100 %" aria-label="Agrandir les libellés à 100 %" hidden>Lire</button>
+  <button id="level" aria-label="Rétablir le zoom à 100 %" title="Taille réelle">100 %</button>
+  <button id="plus" data-ico="plus" aria-label="Zoom avant" title="Zoom avant (+)"></button>
+  <span></span>
+  <button id="fit" data-ico="fit" aria-label="Recentrer la carte" title="Recentrer la carte (0)"></button>
+ </div>
+ <button id="full" class="float glass"></button>
+ <p class="hint">Sélectionne un espace pour ouvrir sa fiche ou une flèche pour lire la condition.</p>
+ <aside id="panel" aria-label="Fiche de l’espace" hidden></aside>
+ <div id="live" class="sr" aria-live="polite"></div>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+<script src="assets/js/site.js?v=202611141106"></script>
+<script>
+  const themeSwitch=document.querySelector('[data-action=theme]');
+  function themeLabel(){
+    themeSwitch.setAttribute('aria-label',document.documentElement.dataset.theme==='dark'?'Mode clair':'Mode sombre');
+  }
+  themeLabel();
+  themeSwitch.addEventListener('click',themeLabel);
+</script>
+<script>
+const fiches = {
+  "ensemble": {
+    "intuition": "Que peut-on dire de points avant même d’avoir choisi comment les additionner ou les comparer ?",
+    "definition": "Un ensemble E rassemble des éléments. On écrit x ∈ E lorsque x appartient à E. Ici, on part de cette seule donnée et on choisit ensuite les opérations, les ouverts ou les parties à mesurer.",
+    "exemple": "Avec E = {0, 1}, on peut additionner modulo 2, compter les éléments d’une partie ou fixer la distance entre 0 et 1. Chaque choix répond à une autre question.",
+    "piege": "La même collection de points peut porter plusieurs structures. Sur ℝ², la longueur du vecteur (3, 4) peut valoir 5 ou 7 selon la norme choisie."
+  },
+  "magma": {
+    "intuition": "À partir de deux éléments, peut-on toujours en fabriquer un troisième dans le même ensemble ?",
+    "definition": "Un magma est un ensemble E muni d’une loi de composition interne ⋆. À chaque couple (x, y) de E × E, la loi associe un unique élément x ⋆ y de E.",
+    "exemple": "Sur ℤ, la soustraction définit une loi interne car la différence de deux entiers relatifs reste un entier relatif.",
+    "piege": "L’associativité ne va pas de soi. Avec la soustraction, (5 − 3) − 1 vaut 1, alors que 5 − (3 − 1) vaut 3."
+  },
+  "monoide": {
+    "intuition": "On peut combiner une suite d’éléments sans se soucier des parenthèses.",
+    "definition": "Un monoïde est un magma dont la loi est associative, (x ⋆ y) ⋆ z = x ⋆ (y ⋆ z), et qui possède un élément neutre e tel que e ⋆ x = x ⋆ e = x pour tout x.",
+    "exemple": "Concaténer des mots forme un monoïde. Le mot vide est neutre et « ma » suivi de « th » puis de « s » donne « maths » quel que soit le parenthésage.",
+    "piege": "Dans ℕ avec 0 et l’addition, le neutre est 0, mais aucun entier naturel ajouté à 1 ne redonne 0. Un monoïde peut manquer d’inverses."
+  },
+  "groupe": {
+    "intuition": "Chaque opération peut être défaite à l’aide d’un élément du groupe.",
+    "definition": "Un groupe est un monoïde dans lequel tout x admet un inverse y vérifiant x ⋆ y = y ⋆ x = e. Il est dit abélien si x ⋆ y = y ⋆ x pour tous x et y.",
+    "exemple": "Dans (ℤ, +), le neutre est 0 et l’inverse de 5 est −5. Ajouter 5 puis −5 ramène à l’entier de départ.",
+    "piege": "Un groupe peut être non commutatif. Échanger 1 et 2 puis 2 et 3 envoie 1 sur 3. Faire ces deux échanges dans l’ordre inverse envoie 1 sur 2."
+  },
+  "anneau": {
+    "intuition": "On peut additionner, soustraire et multiplier en développant les produits de sommes.",
+    "definition": "Dans un anneau unitaire A, (A, +) est un groupe abélien et (A, ×) un monoïde. La multiplication est distributive sur l’addition à gauche et à droite. Elle peut être non commutative.",
+    "exemple": "Les entiers relatifs forment un anneau unitaire. Pour a, b et c entiers, on a notamment a(b + c) = ab + ac.",
+    "piege": "La division par un élément non nul peut faire sortir de l’anneau. Dans ℤ, l’équation 2x = 1 n’a aucune solution."
+  },
+  "corps": {
+    "intuition": "Diviser par n’importe quel élément non nul devient possible.",
+    "definition": "Un corps commutatif est un anneau unitaire commutatif dans lequel 0 ≠ 1 et chaque élément non nul possède un inverse multiplicatif. Les éléments non nuls forment donc un groupe pour la multiplication.",
+    "exemple": "Dans ℚ, l’inverse de 2/3 est 3/2. Le produit des deux vaut 1 et les deux fractions sont rationnelles.",
+    "piege": "Dans l’anneau ℤ/6ℤ, on a 2 × 3 = 0 alors qu’aucun des deux facteurs n’est nul. Si 2 était inversible, on en déduirait 3 = 0."
+  },
+  "algebre": {
+    "intuition": "Les vecteurs se multiplient aussi entre eux, en respectant les combinaisons linéaires.",
+    "definition": "On considère ici les algèbres associatives unitaires sur un corps 𝕂. Une telle algèbre est un espace vectoriel sur 𝕂 muni d’un produit associatif, bilinéaire et possédant un élément unité.",
+    "exemple": "Les matrices réelles carrées de taille 2 s’additionnent, se multiplient entre elles et se multiplient par des réels. La matrice identité est l’unité.",
+    "piege": "Dans une algèbre, le produit de deux éléments non nuls peut être nul. Le produit des matrices diagonales diag(1, 0) et diag(0, 1) vaut la matrice nulle."
+  },
+  "mesurable": {
+    "intuition": "Avant de donner une taille aux parties de E, on précise lesquelles on accepte de mesurer.",
+    "definition": "Un espace mesurable est un couple (E, 𝒜). La tribu 𝒜 est une famille de parties de E contenant E, stable par passage au complémentaire dans E et par réunions dénombrables.",
+    "exemple": "Pour un dé, on peut ne connaître que la parité. Les quatre événements ∅, {2, 4, 6}, {1, 3, 5} et E = {1, …, 6} forment alors une tribu.",
+    "piege": "Avec cette seule tribu, « obtenir 2 » n’est pas un événement mesurable. Et rien n’a encore fixé la probabilité d’obtenir un nombre pair."
+  },
+  "mesure": {
+    "intuition": "On sait maintenant donner une taille à chaque partie mesurable.",
+    "definition": "Un espace mesuré est un triplet (E, 𝒜, μ) où (E, 𝒜) est un espace mesurable et μ une mesure sur 𝒜 à valeurs dans [0, +∞]. On a μ(∅) = 0 et, pour toute suite de parties mesurables deux à deux disjointes, μ(⋃ Aₙ) = ∑ μ(Aₙ). Si μ(E) = 1, on parle de probabilité.",
+    "exemple": "Sur E = {1, …, 6} muni de toutes ses parties, la mesure de comptage donne μ({2, 4, 6}) = 3. Diviser cette mesure par 6 donne la probabilité pour un dé équilibré.",
+    "piege": "Une mesure peut avoir une masse totale différente de 1, voire infinie. La mesure de longueur sur ℝ donne à [0, 3] une mesure égale à 3."
+  },
+  "topo": {
+    "intuition": "Quels sont les voisinages d’un point si on ne sait pas mesurer les distances ?",
+    "definition": "Une topologie τ sur E est une famille de parties de E qui contient ∅ et E, stable par unions quelconques et par intersections finies. Ses éléments sont les ouverts. Un voisinage de x contient un ouvert qui contient x.",
+    "exemple": "Sur ℝ, les ouverts usuels sont les unions d’intervalles ouverts. Par exemple, ]0, 1[ ∪ ]2, 3[ est ouvert, même si les deux intervalles sont disjoints.",
+    "piege": "Un voisinage n’est pas forcément ouvert. Dans ℝ, [0, 2] est un voisinage de 1, mais aucun intervalle ouvert autour de 0 ne tient dans [0, 2]."
+  },
+  "separe": {
+    "intuition": "On peut entourer deux points distincts de deux ouverts qui ne se touchent pas.",
+    "definition": "Un espace topologique E est séparé, ou de Hausdorff, si pour tous x ≠ y dans E, il existe des ouverts U et V tels que x ∈ U, y ∈ V et U ∩ V = ∅.",
+    "exemple": "Dans un espace métrique, les boules centrées en x et en y de rayon d(x, y)/3 sont disjointes dès que x ≠ y, par l’inégalité triangulaire.",
+    "piege": "Sur {a, b}, si les seuls ouverts sont ∅ et {a, b}, tout ouvert contenant a contient aussi b. Cet espace topologique n’est donc pas séparé."
+  },
+  "sepa": {
+    "intuition": "Peut-on dresser une liste finie ou indexée par les entiers qui rencontre chaque ouvert non vide ?",
+    "definition": "Un espace topologique E est séparable s’il possède une partie dense D, finie ou dénombrable. Cela signifie que tout ouvert non vide de E contient au moins un point de D.",
+    "exemple": "Dans ℝ usuel, les rationnels forment une partie dénombrable dense. Entre deux réels distincts, il y a toujours un rationnel.",
+    "piege": "Séparé et séparable sont deux propriétés distinctes. Sur ℝ avec la topologie discrète, chaque singleton est ouvert. L’espace est séparé, mais toute partie dense doit contenir tous les réels."
+  },
+  "polonais": {
+    "intuition": "Peut-on trouver une partie dense au plus dénombrable et choisir une distance complète qui garde les mêmes ouverts ?",
+    "definition": "Un espace topologique est polonais s’il est séparable et s’il existe au moins une distance complète qui induit sa topologie.",
+    "exemple": "ℝ est polonais. La distance usuelle d(x, y) = |x − y| est complète et ℚ est dense dans ℝ.",
+    "piege": "Sur ]0, 1[, la distance usuelle est incomplète. Pourtant, en posant f(x) = ln(x/(1 − x)), on obtient une distance complète |f(x) − f(y)| avec les mêmes ouverts, car f est un homéomorphisme sur ℝ."
+  },
+  "connexe": {
+    "intuition": "Impossible de partager l’espace en deux ouverts disjoints et non vides.",
+    "definition": "Un espace topologique E est connexe si les seules parties de E qui sont à la fois ouvertes et fermées dans E sont ∅ et E.",
+    "exemple": "Tout intervalle de ℝ est connexe. Son image par une fonction continue à valeurs réelles est donc encore un intervalle. C’est le théorème des valeurs intermédiaires.",
+    "piege": "Retirer un point peut briser la connexité. Dans ℝ privé de 0, les réels strictement négatifs et les réels strictement positifs forment deux ouverts disjoints qui couvrent l’espace."
+  },
+  "arcs": {
+    "intuition": "Peut-on aller d’un point à un autre en suivant un chemin continu dans l’espace ?",
+    "definition": "E est connexe par arcs si, pour tous x et y de E, il existe une application continue γ de [0, 1] dans E telle que γ(0) = x et γ(1) = y.",
+    "exemple": "Sur un cercle, on peut rejoindre deux points en suivant un arc du cercle, même lorsque le segment droit entre ces points quitte le cercle.",
+    "piege": "Tout espace connexe par arcs est connexe. La réciproque échoue pour l’adhérence du graphe de sin(1/x) sur ]0, 1]. Aucun chemin dans cet ensemble ne relie le graphe au segment vertical en x = 0."
+  },
+  "localcompact": {
+    "intuition": "Autour de chaque point, on peut trouver un petit morceau compact de l’espace.",
+    "definition": "On dit ici qu’un espace topologique est localement compact s’il est séparé et si tout point possède un voisinage compact, c’est-à-dire un compact contenant un ouvert qui contient ce point.",
+    "exemple": "Dans ℝ, le segment [x − 1, x + 1] est compact et contient l’intervalle ouvert ]x − 1, x + 1[ autour de x.",
+    "piege": "ℝ est localement compact sans être compact. Les intervalles ]−n, n[, pour n entier positif, couvrent ℝ, mais toute réunion finie de ces intervalles reste bornée."
+  },
+  "compact": {
+    "intuition": "Si des ouverts couvrent tout l’espace, un nombre fini d’entre eux suffit déjà.",
+    "definition": "On dit ici que E est compact s’il est séparé et si tout recouvrement de E par des ouverts admet un sous-recouvrement fini. Dans un espace métrique, cela revient à être à la fois complet et précompact.",
+    "exemple": "Le segment [0, 1] est compact. Dans ℝ muni de sa topologie usuelle, les parties compactes sont exactement les parties fermées et bornées.",
+    "piege": "Dans un espace métrique quelconque, fermé et borné ne suffit pas. Avec la distance discrète, ℕ est fermé dans lui-même et borné, mais les singletons ouverts le recouvrent sans sous-recouvrement fini."
+  },
+  "metrique": {
+    "intuition": "On sait mesurer l’écart entre deux points et décrire leurs voisinages avec des boules.",
+    "definition": "Une distance d sur E associe à chaque couple (x, y) un réel positif ou nul. On a d(x, y) = 0 si et seulement si x = y, d(x, y) = d(y, x) et d(x, z) ≤ d(x, y) + d(y, z). Les boules ouvertes engendrent la topologie de (E, d).",
+    "exemple": "Sur ℝ, avec d(x, y) = |x − y|, la boule ouverte de centre 3 et de rayon 2 est l’intervalle ]1, 5[.",
+    "piege": "Une même topologie peut provenir de plusieurs distances. Sur ℝ, |x − y| et min(1, |x − y|) donnent les mêmes boules de rayon inférieur à 1, donc les mêmes ouverts."
+  },
+  "precompact": {
+    "intuition": "À toute précision fixée, un nombre fini de points suffit pour approcher tous les autres.",
+    "definition": "Un espace métrique (E, d) est précompact, ou totalement borné, si pour tout ε > 0 on peut recouvrir E par un nombre fini de boules ouvertes de rayon ε centrées dans E.",
+    "exemple": "Pour couvrir ]0, 1[ avec des boules de rayon ε, on le découpe en un nombre fini de morceaux de longueur inférieure à ε. Une boule centrée au milieu de chaque morceau suffit.",
+    "piege": "Avec la distance usuelle, ]0, 1[ est précompact mais pas compact. La suite 1/n pour n ≥ 2 est de Cauchy, mais sa limite 0 est exclue. L’intervalle n’est donc pas complet."
+  },
+  "complet": {
+    "intuition": "Quand les termes d’une suite se rapprochent tous les uns des autres, leur limite reste dans l’espace.",
+    "definition": "Un espace métrique est complet si toute suite de Cauchy y converge. Une suite (xₙ) est de Cauchy si, pour tout ε > 0, il existe un rang N tel que d(xₘ, xₙ) < ε pour tous m, n ≥ N.",
+    "exemple": "Dans ℝ, les troncatures décimales 1,4 puis 1,41 puis 1,414 et ainsi de suite forment une suite de Cauchy. Elles convergent vers √2.",
+    "piege": "Dans ℚ muni de la distance usuelle, les mêmes troncatures forment encore une suite de Cauchy. Comme √2 est irrationnel, cette suite n’a aucune limite dans ℚ."
+  },
+  "vectoriel": {
+    "intuition": "On peut additionner des vecteurs et les multiplier par des nombres sans quitter l’espace.",
+    "definition": "Soit 𝕂 un corps commutatif. Un espace vectoriel sur 𝕂 est un groupe abélien (E, +) muni d’une multiplication 𝕂 × E → E par les scalaires. Pour x, y ∈ E et λ, μ ∈ 𝕂, on a 1x = x, (λμ)x = λ(μx), (λ + μ)x = λx + μx et λ(x + y) = λx + λy. En analyse, on prend ici 𝕂 = ℝ ou ℂ.",
+    "exemple": "Les polynômes réels de degré au plus 2, avec le polynôme nul, forment un espace vectoriel. Toute combinaison linéaire reste de cette forme.",
+    "piege": "Les polynômes de degré exactement 2 ne forment pas un espace vectoriel. En additionnant X² et −X², on obtient le polynôme nul."
+  },
+  "evt": {
+    "intuition": "Faire varier un peu les vecteurs et les scalaires fait varier un peu leurs combinaisons.",
+    "definition": "Un espace vectoriel E sur 𝕂 = ℝ ou ℂ porte une topologie qui rend continues les applications (x, y) ↦ x + y et (λ, x) ↦ λx. On utilise les topologies produits et la topologie usuelle de 𝕂.",
+    "exemple": "Dans ℝ² muni de sa topologie usuelle, l’addition et la multiplication par un réel sont continues car elles le sont sur chaque coordonnée.",
+    "piege": "Sur ℝ muni de la topologie discrète, la multiplication par les scalaires n’est pas continue. Pour x = 1, l’image réciproque de l’ouvert {1} par λ ↦ λx est {1}, qui n’est pas ouvert dans ℝ usuel."
+  },
+  "localconvexe": {
+    "intuition": "Aussi près de zéro qu’on le souhaite, on trouve un voisinage qui contient tous ses segments.",
+    "definition": "Un espace vectoriel topologique est localement convexe si tout voisinage de 0 contient un voisinage convexe de 0. Par translation, la même propriété vaut en chaque point.",
+    "exemple": "Dans un espace normé, tout voisinage de 0 contient une boule centrée en 0. L’inégalité triangulaire garantit que cette boule est convexe.",
+    "piege": "Certains voisinages ne sont pas convexes. Dans ℝ, la réunion de ]−1, 1[ et de ]2, 3[ est un voisinage de 0. Elle contient 0 et 2,5 mais pas leur milieu 1,25."
+  },
+  "convexe": {
+    "intuition": "On peut relier deux points de la partie par un segment sans jamais en sortir.",
+    "definition": "Une partie C d’un espace vectoriel réel ou complexe est convexe si, pour tous x, y ∈ C et tout réel t ∈ [0, 1], le point (1 − t)x + ty appartient à C.",
+    "exemple": "Le disque plein est convexe. Entre deux points du disque, le segment entier reste dans le disque.",
+    "piege": "Le cercle seul est connexe par arcs et pourtant non convexe. Le milieu de deux points diamétralement opposés est le centre, qui n’appartient pas au cercle."
+  },
+  "frechet": {
+    "intuition": "On peut contrôler plusieurs types d’erreurs à la fois et garder les limites des suites de Cauchy.",
+    "definition": "Un espace de Fréchet est un espace vectoriel topologique localement convexe dont la topologie est induite par une distance complète et invariante par translation, donc telle que d(x + a, y + a) = d(x, y).",
+    "exemple": "Sur les suites réelles, la convergence coordonnée par coordonnée est décrite par la distance d(x, y) = ∑ₙ 2⁻ⁿ min(1, |xₙ − yₙ|), pour n ≥ 1. Elle est complète. Chaque coordonnée d’une suite de Cauchy converge dans ℝ et ces limites forment la suite cherchée.",
+    "piege": "Ce dernier espace n’est pas normable. Tout voisinage de 0 contient une droite entière car on peut laisser une coordonnée libre. Une boule unité de norme ne le permet jamais."
+  },
+  "norme": {
+    "intuition": "On donne une longueur à chaque vecteur, puis on mesure la distance entre deux points par différence.",
+    "definition": "Sur un espace vectoriel réel ou complexe E, une norme associe à chaque x ∈ E un réel ‖x‖ ≥ 0. Elle vérifie ‖x‖ = 0 ⇔ x = 0, ‖λx‖ = |λ| ‖x‖ et ‖x + y‖ ≤ ‖x‖ + ‖y‖. Elle induit la distance d(x, y) = ‖x − y‖.",
+    "exemple": "Dans ℝ², la norme ‖(x, y)‖₁ = |x| + |y| mesure un trajet sur un quadrillage. Du point (0, 0) au point (3, 4), on parcourt 7 unités.",
+    "piege": "Sur ℝ, la distance discrète vaut 1 entre deux points distincts. Elle ne vient d’aucune norme puisque d(0, 2) = 1 alors que l’homogénéité imposerait d(0, 2) = 2d(0, 1) = 2."
+  },
+  "banach": {
+    "intuition": "Si les termes d’une suite finissent par être arbitrairement proches, sa limite reste dans l’espace.",
+    "definition": "Un espace de Banach est un espace vectoriel normé complet. Toute suite de Cauchy pour la distance d(x, y) = ‖x − y‖ converge dans l’espace pour cette même distance. Tout Banach est donc un espace de Fréchet.",
+    "exemple": "Les fonctions continues sur [0, 1] forment un Banach pour la norme du maximum. Toute suite uniformément de Cauchy converge uniformément vers une fonction continue.",
+    "piege": "Pour cette même norme, les polynômes sur [0, 1] ne sont pas complets. Les sommes partielles de la série de l’exponentielle convergent uniformément vers une fonction qui n’est pas un polynôme."
+  },
+  "prehilbert": {
+    "intuition": "Un produit scalaire permet de mesurer les longueurs et de reconnaître deux vecteurs orthogonaux.",
+    "definition": "Un espace préhilbertien est un espace vectoriel réel ou complexe muni d’un produit scalaire. C’est une forme bilinéaire symétrique sur ℝ ou sesquilinéaire hermitienne sur ℂ, définie positive. Elle induit la norme ‖x‖ = √⟨x, x⟩.",
+    "exemple": "Pour les suites réelles ayant seulement un nombre fini de termes non nuls, la somme ⟨x, y⟩ = ∑ xₙyₙ définit un produit scalaire.",
+    "piege": "Ces suites ne forment pas un Hilbert. Les troncatures de (1, 1/2, 1/3, …) sont de Cauchy car ∑ 1/n² converge. Leur limite dans ℓ² possède une infinité de termes non nuls."
+  },
+  "reflexif": {
+    "intuition": "Chaque élément du bidual peut-il s’écrire comme l’évaluation des formes linéaires continues en un point de E ?",
+    "definition": "Soit E* le dual continu d’un espace de Banach E et E** le dual continu de E*. On dit que E est réflexif si l’application canonique J de E dans E**, définie par J(x)(f) = f(x), est surjective.",
+    "exemple": "En dimension finie, E et E** ont même dimension. Comme J est injective, elle est aussi surjective. Tout espace normé de dimension finie est donc réflexif.",
+    "piege": "Le Banach c₀ des suites qui tendent vers 0, muni de la norme sup, n’est pas réflexif. Son bidual s’identifie aux suites bornées, qui incluent la suite constante égale à 1."
+  },
+  "hilbert": {
+    "intuition": "On peut projeter chaque vecteur sur un sous-espace fermé et obtenir son point le plus proche.",
+    "definition": "Un espace de Hilbert est un espace préhilbertien complet pour la norme ‖x‖ = √⟨x, x⟩ issue de son produit scalaire. C’est en particulier un espace de Banach.",
+    "exemple": "L’espace réel ℓ² rassemble les suites telles que ∑ xₙ² converge. Le produit scalaire ⟨x, y⟩ = ∑ xₙyₙ lui donne une norme pour laquelle il est complet.",
+    "piege": "Sur ℝ², la norme ‖·‖₁ donne un Banach. Pour les vecteurs de base e₁ et e₂, on a ‖e₁ + e₂‖₁² + ‖e₁ − e₂‖₁² = 8, contre 2‖e₁‖₁² + 2‖e₂‖₁² = 4. Cette norme ne vient donc pas d’un produit scalaire."
+  },
+  "euclidien": {
+    "intuition": "Dans une base orthonormée, on retrouve la formule de Pythagore avec un nombre fini de coordonnées.",
+    "definition": "Un espace euclidien est un espace vectoriel réel de dimension finie muni d’un produit scalaire. La dimension finie garantit la complétude pour la norme associée.",
+    "exemple": "Dans ℝ², le produit scalaire usuel donne ⟨(3, 4), (3, 4)⟩ = 3² + 4² = 25. La longueur du vecteur (3, 4) vaut donc 5.",
+    "piege": "L’espace réel ℓ² est un Hilbert de dimension infinie. Les suites qui valent 1 à un seul rang et 0 ailleurs forment une famille orthonormée infinie."
+  }
+};
+
+</script>
+<script>
+// Nom, famille et notation courante. Les coordonnées sont propres à chaque vue.
+const familles={a:'Algèbre',m:'Mesure',t:'Topologie',v:'Espaces vectoriels',e:'Point de départ'};
+const espaces={
+ ensemble:['Ensemble','e','E'],
+ magma:['Magma','a','(E, ⋆)'],
+ monoide:['Monoïde','a','(M, ⋆, e)'],
+ groupe:['Groupe','a','(G, ⋆)'],
+ anneau:['Anneau','a','(A, +, ×)'],
+ corps:['Corps','a','(𝕂, +, ×)'],
+ algebre:['Algèbre','a','(A, +, ·, ×)'],
+ mesurable:['Espace mesurable','m','(E, 𝒜)'],
+ mesure:['Espace mesuré','m','(E, 𝒜, μ)'],
+ topo:['Espace topologique','t','(E, τ)'],
+ separe:['Espace séparé','t','T₂'],
+ sepa:['Espace séparable','t','D dense au plus dénombrable'],
+ polonais:['Espace polonais','t','Séparable et complètement métrisable'],
+ connexe:['Espace connexe','t','Aucune partition en deux ouverts non vides'],
+ arcs:['Espace connexe par arcs','t','Un chemin continu entre deux points quelconques'],
+ localcompact:['Espace localement compact','t','Séparé et voisinage compact en chaque point'],
+ compact:['Espace compact','t','Séparé et sous-recouvrement fini'],
+ metrique:['Espace métrique','t','(E, d)'],
+ precompact:['Espace précompact','t','Un réseau fini pour chaque ε > 0'],
+ complet:['Espace complet','t','Toute suite de Cauchy converge'],
+ vectoriel:['Espace vectoriel','v','(E, +, ·)'],
+ evt:['Espace vectoriel topologique','v','(E, +, ·, τ)'],
+ localconvexe:['Espace localement convexe','v','Base de voisinages convexes en 0'],
+ convexe:['Partie convexe','v','[x, y] ⊂ C pour x, y ∈ C'],
+ frechet:['Espace de Fréchet','v','Localement convexe et métrisable par une distance complète invariante par translation'],
+ norme:['Espace vectoriel normé','v','(E, ‖·‖)'],
+ banach:['Espace de Banach','v','(E, ‖·‖) complet'],
+ prehilbert:['Espace préhilbertien','v','(E, ⟨·, ·⟩)'],
+ reflexif:['Espace réflexif','v','J(E) = E**'],
+ hilbert:['Espace de Hilbert','v','(E, ⟨·, ·⟩) complet'],
+ euclidien:['Espace euclidien','v','dimℝ E < ∞ avec produit scalaire']
+};
+// Une flèche se lit dans le sens de l’enrichissement. La dernière valeur indique une passerelle conditionnelle.
+const liens=[
+ ['ensemble','magma','Loi interne','Choisir une opération qui combine deux éléments de E et rend un élément de E.'],
+ ['magma','monoide','Associativité et neutre','La loi doit être associative et admettre un élément neutre des deux côtés.'],
+ ['monoide','groupe','Inverses','Chaque élément doit posséder un inverse pour la loi choisie.'],
+ ['groupe','anneau','Seconde loi','Prendre un groupe abélien pour l’addition et le munir d’une multiplication associative, unitaire et distributive.'],
+ ['anneau','corps','Division','Exiger la commutativité de la multiplication, 0 ≠ 1 et l’inversibilité de tout élément non nul.'],
+ ['anneau','algebre','Action de 𝕂','Donner à l’anneau une structure d’espace vectoriel sur 𝕂 avec la même addition et un produit bilinéaire.'],
+ ['vectoriel','algebre','Produit bilinéaire','Ajouter une multiplication bilinéaire E × E → E, associative et unitaire, avec le même corps de scalaires.'],
+ ['magma','groupe','Axiomes de groupe','La loi doit être associative, posséder un élément neutre et donner un inverse à chaque élément.'],
+ ['ensemble','mesurable','Tribu','Choisir les parties mesurables de E de façon à former une tribu.'],
+ ['mesurable','mesure','Mesure μ','Choisir une mesure μ à valeurs dans [0, +∞], nulle sur ∅ et dénombrablement additive sur les familles disjointes.'],
+ ['ensemble','topo','Ouverts','Choisir une famille de parties de E qui vérifie les axiomes d’une topologie. Elle fixe les voisinages.'],
+ ['topo','connexe','Connexité','Exclure toute partition en deux ouverts non vides.'],
+ ['connexe','arcs','Chemins continus','Exiger que deux points quelconques puissent être reliés par un chemin continu.'],
+ ['topo','separe','Séparation','Exiger que deux points distincts possèdent des voisinages disjoints.'],
+ ['separe','localcompact','Voisinages compacts','Demander un voisinage compact autour de chaque point.'],
+ ['localcompact','compact','Compacité globale','Exiger que tout recouvrement ouvert de l’espace entier admette un sous-recouvrement fini.'],
+ ['topo','compact','Compacité','Demander la séparation et l’existence d’un sous-recouvrement fini de tout recouvrement ouvert.'],
+ ['topo','sepa','Densité','Exiger une partie dense finie ou dénombrable.'],
+ ['sepa','polonais','Métrisabilité complète','Demander l’existence d’une distance complète induisant précisément les ouverts donnés.'],
+ ['topo','metrique','Distance','Choisir une distance qui induit la topologie donnée. Ce choix n’est possible que si la topologie est métrisable.'],
+ ['metrique','precompact','Recouvrements finis','Demander que pour chaque rayon positif un nombre fini de boules de ce rayon suffise à recouvrir E.'],
+ ['metrique','complet','Complétude','Exiger que toutes les suites de Cauchy pour cette distance convergent dans E.'],
+ ['complet','polonais','Séparabilité','Si l’espace métrique complet est séparable, sa topologie est polonaise. Un espace polonais peut aussi admettre d’autres distances compatibles qui ne sont pas complètes.',1],
+ ['precompact','compact','Avec complétude','En métrique, la conjonction de la précompacité et de la complétude équivaut à la compacité.',1],
+ ['ensemble','vectoriel','Lois vectorielles','Choisir un corps commutatif 𝕂 et munir E d’une addition et d’une multiplication par les scalaires de 𝕂 qui vérifient les axiomes vectoriels.'],
+ ['vectoriel','evt','Topologie compatible','Sur un espace vectoriel réel ou complexe, choisir une topologie rendant continues l’addition et la multiplication par les scalaires.'],
+ ['topo','evt','Lois continues','Munir E d’une structure vectorielle sur ℝ ou ℂ pour laquelle l’addition et la multiplication par les scalaires sont continues.'],
+ ['evt','localconvexe','Convexité locale','Exiger une base de voisinages convexes à l’origine.'],
+ ['localconvexe','convexe','Voisinage convexe','Choisir un voisinage convexe de 0. On passe ici de l’espace à l’une de ses parties. La convexité locale garantit qu’on peut trouver un tel voisinage à l’intérieur de tout voisinage de 0.',1],
+ ['vectoriel','convexe','Choix d’une partie','Dans un espace vectoriel réel ou complexe E, choisir une partie qui contient le segment reliant deux quelconques de ses points. On étudie ici une partie de E, et non une structure supplémentaire sur E.',1],
+ ['localconvexe','frechet','Métrique complète','Exiger une distance complète, invariante par translation, qui induit la topologie donnée.'],
+ ['complet','frechet','Sous conditions','La distance complète doit être invariante par translation sur un espace vectoriel et induire une topologie vectorielle localement convexe.',1],
+ ['vectoriel','norme','Norme','Choisir une norme sur un espace vectoriel réel ou complexe. Elle induit une distance par d(x, y) = ‖x − y‖ et rend les opérations vectorielles continues.'],
+ ['evt','norme','Norme compatible','Exiger que la topologie soit induite par une norme, puis choisir une telle norme.'],
+ ['metrique','norme','Distance induite','Munir E d’une structure vectorielle réelle ou complexe et d’une norme telle que d(x, y) = ‖x − y‖ pour tous x et y. Avoir les mêmes ouverts ne suffit pas.',1],
+ ['norme','banach','Complétude','Exiger que toute suite de Cauchy pour la norme converge dans E.'],
+ ['complet','banach','Norme compatible','Sur un espace vectoriel réel ou complexe, la distance complète donnée doit être exactement d(x, y) = ‖x − y‖ pour une norme. La complétude seule ne donne aucune opération vectorielle.',1],
+ ['norme','prehilbert','Produit scalaire','Choisir un produit scalaire qui redonne exactement la norme. Cela est possible si et seulement si, pour tous x et y, la norme vérifie la loi du parallélogramme ‖x + y‖² + ‖x − y‖² = 2‖x‖² + 2‖y‖².'],
+ ['banach','reflexif','Bidual','Exiger que l’injection canonique de E dans son bidual E** soit surjective.'],
+ ['banach','hilbert','Produit scalaire','Exiger que la norme du Banach provienne d’un produit scalaire. La complétude est déjà acquise.'],
+ ['reflexif','hilbert','Norme hilbertienne','Tout Hilbert est réflexif. Pour que la norme d’un Banach réflexif provienne d’un produit scalaire, il faut et il suffit que celle-ci vérifie, pour tous x et y, la loi du parallélogramme ‖x + y‖² + ‖x − y‖² = 2‖x‖² + 2‖y‖².'],
+ ['prehilbert','hilbert','Complétude','Exiger la complétude pour la norme donnée par le produit scalaire.'],
+ ['hilbert','euclidien','Dimension finie sur ℝ','Retenir les espaces de Hilbert réels de dimension finie.']
+];
+const tailles={ensemble:[148,148],evt:[242,92],arcs:[236,90],localcompact:[240,92],localconvexe:[240,92],prehilbert:[233,88],norme:[229,90]};
+const taille=k=>tailles[k]||[214,86];
+const vue={
+ accueil:{
+  p:{ensemble:[720,318],mesurable:[720,162],mesure:[720,24],magma:[403,318],monoide:[403,87],groupe:[76,136],anneau:[76,360],corps:[76,587],algebre:[403,549],topo:[1037,318],connexe:[1037,87],compact:[1364,136],metrique:[1364,360],complet:[1364,587],vectoriel:[720,474],norme:[720,612],banach:[1037,549]},
+  routes:{
+   'monoide-groupe':['lr',239,77],
+   'anneau-algebre':['rb',273,448,'r','t',127],
+   'topo-compact':['rt',1288,231,'r','b',126],
+   'topo-metrique':['rl',1200,374],
+   'norme-banach':['rl',970,642],
+   'complet-banach':['lr',1201,544],
+   'vectoriel-algebre':['lr',561,461],
+   'ensemble-topo':['rl',862,294],
+   'ensemble-magma':['lr',578,294]
+  },hide:['metrique-norme']
+ },
+ a:{
+  p:{ensemble:[810,90],magma:[507,90],monoide:[100,90],groupe:[100,352],anneau:[507,352],corps:[507,587],algebre:[1000,352],vectoriel:[1170,90]},
+  routes:{'magma-monoide':['lr',304,68],'anneau-algebre':['rl',752,332],'groupe-anneau':['rl',304,331],'vectoriel-algebre':['bt',1198,229]}
+ },
+ m:{
+  p:{ensemble:[0,0],mesurable:[320,0],mesure:[700,0]},
+  routes:{}
+ },
+ t:{
+  p:{ensemble:[66,351],topo:[357,351],sepa:[357,37],polonais:[1388,37],connexe:[719,150],arcs:[1060,150],separe:[719,351],localcompact:[1060,351],compact:[1388,351],metrique:[510,679],precompact:[1060,555],complet:[1060,795]},
+  routes:{'topo-connexe':['rt',538,202,'t','l'],'topo-sepa':['bt',278,194,'t','b'],'topo-metrique':['bt',550,496],'sepa-polonais':['rl',872,13],'complet-polonais':['rt',1590,490,'r','r',424],'metrique-precompact':['rl',746,554],'metrique-complet':['rl',745,806],'precompact-compact':['rt',1389,477,'r','b']},hide:['topo-compact']
+ },
+ v:{
+  p:{ensemble:[60,292],topo:[60,30],vectoriel:[398,292],convexe:[397,561],evt:[398,30],localconvexe:[755,30],frechet:[1118,30],norme:[755,292],banach:[1118,292],reflexif:[1453,292],prehilbert:[755,561],hilbert:[1288,561],euclidien:[1630,561]},
+  routes:{'evt-norme':['rb',662,156,'b','t',104],'vectoriel-evt':['tb',279,160],'banach-hilbert':['bt',1081,435],'reflexif-hilbert':['bt',1468,435]}
+ },
+ tout:{
+  p:{ensemble:[872,474],mesurable:[872,267],mesure:[872,47],magma:[555,474],monoide:[555,214],groupe:[218,214],anneau:[218,474],corps:[218,733],algebre:[555,733],vectoriel:[872,733],convexe:[872,1010],topo:[1200,474],sepa:[1200,47],polonais:[2169,47],connexe:[1503,216],arcs:[1835,216],separe:[1503,474],localcompact:[1835,474],compact:[2169,474],metrique:[1503,733],precompact:[1835,662],complet:[1835,875],evt:[1200,733],localconvexe:[1200,1010],frechet:[1200,1270],norme:[1503,1010],banach:[1835,1087],prehilbert:[1503,1270],reflexif:[2169,940],hilbert:[2169,1270],euclidien:[2548,1270]},
+  routes:{'topo-connexe':['tl',1310,256],'topo-metrique':['rb',1428,603,'b','t',109],'complet-polonais':['rt',2373,583,'r','r',649],'precompact-compact':['rt',2188,622,'r','b'],'evt-norme':['rl',1458,874,'r','l',59],'complet-frechet':['br',1884,1450,'r','b',500],'topo-sepa':['tb',1129,232],'metrique-complet':['rl',1650,891],'banach-reflexif':['rl',1980,948],'hilbert-euclidien':['rl',2358,1249],'banach-hilbert':['rb',2041,1190,'b','t',77]},
+  hide:['topo-compact','vectoriel-norme']
+ }
+};
+
+</script>
+<script>
+function figure(k) {
+ const dot=(x,y,r=2.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
+ const ring=(x,y,r,a=.13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" fill-opacity="${a}"/>`;
+ const s=(d,opacity=1)=>`<path d="${d}" opacity="${opacity}"/>`;
+ const f=(d,a=.15)=>`<path d="${d}" fill="currentColor" fill-opacity="${a}"/>`;
+ const dash=d=>`<path d="${d}" stroke-dasharray="2.4 3.2" stroke-width="1.45"/>`;
+ const dots=arr=>arr.map(x=>dot(...x)).join('');
+ const poly=(n,r=20,a=-Math.PI/2)=>Array.from({length:n},(_,i)=>[30+r*Math.cos(a+i*2*Math.PI/n),30+r*Math.sin(a+i*2*Math.PI/n)]);
+ const path=pts=>'M'+pts.map(p=>p.join(' ')).join('L')+'Z';
+ const axes=s('M6 48h48m-4-4 4 4-4 4M12 54V6m-4 4 4-4 4 4',.65);
+ let g='';
+ switch(k){
+ case 'ensemble': g=ring(30,30,24,.04)+dots([[20,19],[38,16],[42,37],[20,42],[28,29]]);break;
+ case 'magma': g=ring(30,30,23,.06)+s('M30 14v32 M16 22l28 16M44 22 16 38')+dots(poly(6,16))+dot(30,30,4);break;
+ case 'monoide':g=f(path(poly(5,22)),.1)+s(path([0,2,4,1,3].map(i=>poly(5,22)[i])),.75)+dots(poly(5,22))+dot(30,30,3.8);break;
+ case 'groupe':g=f(path(poly(6,22)),.11)+s(path([0,2,4].map(i=>poly(6,22)[i])))+s(path([1,3,5].map(i=>poly(6,22)[i])),.6)+dots(poly(6,22))+dot(30,30);break;
+ case 'anneau':g='<g transform="rotate(-27 30 30)">'+f('M5 30a25 15 0 1 1 50 0a25 15 0 1 1-50 0M17 30a13 6 0 1 0 26 0a13 6 0 1 0-26 0',.18)+Array.from({length:12},(_,i)=>{let a=i*Math.PI/6;return `<ellipse cx="${30+19*Math.cos(a)}" cy="${30+10.5*Math.sin(a)}" rx="6" ry="4.4" transform="rotate(${i*30} ${30+19*Math.cos(a)} ${30+10.5*Math.sin(a)})" stroke-width="1.1" opacity=".66"/>`}).join('')+'</g>';break;
+ case 'corps':g=f('M30 5 51 24 30 55 9 24Z')+s('M9 24h42M30 5 20 24 30 55 40 24Z M9 24l21 8 21-8M30 32v23')+dash('M30 5V32'); break;
+ case 'algebre':g=f('M9 18 30 6 51 18 30 30Z',.06)+f('M9 18V42L30 54V30Z',.14)+f('M30 30 51 18V42L30 54Z',.22)+s('M19.5 12 40.5 24V48M40.5 12 19.5 24V48M9 30 30 42 51 30');break;
+ case 'mesurable':g=ring(22,29,17,.11)+ring(38,29,17,.11)+f('M30 14A17 17 0 0 1 30 44A17 17 0 0 1 30 14',.18)+dots([[15,26,2],[43,32,2],[30,30,2]]);break;
+ case 'mesure':g=Array.from({length:6},(_,i)=>{let h=[9,14,24,34,32,19][i];return f('M'+(6+8*i)+' 48v-'+h+'h8v'+h+'Z',i%2?.28:.12)}).join('')+s('M4 48h52M5 39C22 37 25 8 38 9Q47 9 55 28');break;
+ case 'topo':g=f('M9 23C20 15 15 5 31 7S58 22 52 35 41 54 28 51 4 46 5 35Q5 28 9 23Z',.09)+f('M17 26C26 19 21 13 34 16S48 30 42 37 31 46 21 43 9 33 17 26Z',.16)+dot(30,30,3.2);break;
+ case 'connexe':g=f('M8 21C12 11 22 8 30 18S42 11 51 20 54 43 42 46 31 34 22 40 0 42 8 21Z')+s('M15 27Q18 19 28 28T45 30')+dot(15,27)+dot(45,30);break;
+ case 'arcs':g=s('M8 44C13-13 43 70 52 13')+dot(8,44,4)+dot(52,13,4);break;
+ case 'separe':g=ring(16,24,12)+ring(44,37,12)+dot(16,24)+dot(44,37);break;
+ case 'sepa':g=ring(30,30,24,.05)+dots(Array.from({length:32},(_,i)=>[30+3.75*Math.sqrt(i)*Math.cos(2.4*i),30+3.75*Math.sqrt(i)*Math.sin(2.4*i),1.6]));break;
+ case 'polonais':g=ring(30,30,22,.05)+ring(30,30,14,.12)+ring(30,30,6,.17)+dot(30,30);break;
+ case 'compact':g=ring(30,30,19,.08)+[...poly(5,13,.4),[30,30]].map(([x,y])=>ring(x,y,12,.10)).join('');break;
+ case 'localcompact':g=ring(30,30,22,.06)+ring(24,25,11)+dot(24,25);break;
+ case 'precompact':g=ring(30,30,21,.06)+[...poly(6,16),[30,30]].map(([x,y])=>ring(x,y,12,.09)+dot(x,y,1.3)).join('');break;
+ case 'metrique':g=dash('M11 45H49V15')+s('M11 45 49 15M7 39 15 51M45 9 53 21')+dot(11,45,3.3)+dot(49,15,3.3)+'<text x="17" y="24" font-size="21" font-family="Georgia,serif" font-style="italic" fill="currentColor" stroke="none">d</text>';break;
+ case 'complet':g=dash('M49 8v44M6 30h43')+dots([[7,48,3.3],[15,11,3.2],[23,42,3],[30,20,2.7],[36,36,2.4],[41,26,2.1],[45,32,1.6]])+dot(49,30,3);break;
+ case 'vectoriel':g=f('M10 48 20 13 52 5 42 40Z',.09)+dash('M20 13 52 5 42 40')+s('M10 48 20 13m-7 6 7-6 3 9M10 48 42 40m-7-4 7 4-5 7M10 48 52 5m-9 2 9-2-2 9')+dot(10,48);break;
+ case 'norme':g=ring(30,30,21,.11)+s('M4 30h52M30 4v52',.47)+s('M30 30 46 16m-8 0h8v8')+dot(30,30)+dash('M46 16V30');break;
+ case 'banach':g=s('M5 49h50M8 54V6',.6)+[0,1,2,3,4].map(i=>s('M9 '+(42-3*i)+' C24 '+(37-9*i)+' 29 '+(10+5*i)+' 52 '+(8+1.6*i),.32+.16*i)).join('')+dot(52,14.4);break;
+ case 'prehilbert':case 'hilbert':case 'euclidien':g=axes+f('M12 48 42 13V48Z')+s('M35 48v-7h7M12 48l30-35m-8 2 8-2-1 8')+dot(42,13);break;
+ case 'convexe':case 'localconvexe':g=f(path(poly(6,24)))+s('M18 37 43 20')+dot(18,37)+dot(43,20);break;
+ case 'evt':g=ring(30,30,23)+s('M16 43 42 16m-7 0h7v7M16 43l25-5m-6-4 6 4-4 6')+dot(16,43);break;
+ case 'frechet':g=axes+[0,1,2,3].map(i=>s('M12 47C25 '+(30-9*i)+' 39 '+(40+4*i)+' 53 8',1-i*.17)).join('');break;
+ case 'reflexif':g=ring(30,30,23)+s('M13 25Q30 7 47 25l-8-1m8 1-2-8M47 35Q30 53 13 35l8 1m-8-1 2 8');break;
+ }
+ return `<svg class="figure" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${g}</svg>`;
+}
+const symboles={
+ search:'<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
+ guide:'<path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/>',
+ compare:'<rect x="3" y="4" width="7" height="16" rx="1.8"/><rect x="14" y="4" width="7" height="16" rx="1.8"/>',
+ expand:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ map:'<circle cx="12" cy="12" r="3.1"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="12" cy="21" r="2"/><path d="m6 7 3.5 3m5 0L18 7m-6 8v4"/>',
+ fit:'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="3.6"/>',
+ minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>', close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ bulb:'<path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM9 20h6m-5 3h4"/>',
+ example:'<path d="M8 4h13M8 12h13M8 20h13M3 4h.3M3 12h.3M3 20h.3"/>',
+ alert:'<path d="m10.5 4-8 14a1.6 1.6 0 0 0 1.4 2.4h16.2a1.6 1.6 0 0 0 1.4-2.4l-8-14a1.7 1.7 0 0 0-3 0ZM12 10v4m0 3v.1"/>',
+ chev:'<path d="m7 10 5 5 5-5"/>',check:'<path d="M4 12l5 5L20 6"/>',
+ layers:'<path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
+ move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3m0 12-3 3-3-3m-3-9-3 3 3 3m12 0 3-3-3-3"/>'
+};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symboles[k]}</svg>`;
+
+</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const map=$('#map'),world=$('#world'),panel=$('#panel'),dialog=$('#dialog'),query=$('#query'),finder=$('#finder');
+const nameOf=k=>espaces[k][0], family=k=>espaces[k][1], info=k=>espaces[k][2];
+const isSmall=()=>matchMedia('(max-width:820px)').matches;
+const portrait=()=>innerWidth<700&&innerHeight>innerWidth;
+const plain=s=>s.toLocaleLowerCase('fr').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim();
+let mode='tout',graph,chosen='',scale=1,tx=0,ty=0,fitZoom=1;
+let byKey={},shownEdges=[],pointers=new Map(),gesture=null,ignoreTap=false;
+const captions={accueil:'Vue simplifiée',a:'Algèbre',m:'Mesure',t:'Topologie',v:'Espaces vectoriels',tout:'Carte complète'};
+const phone={
+ accueil:{p:{ensemble:[276,405],mesure:[276,-85],mesurable:[276,69],magma:[115,260],groupe:[115,540],topo:[437,260],metrique:[437,540],vectoriel:[276,687],norme:[276,844]},hide:['metrique-norme'],routes:{'ensemble-magma':['tr',0,0,'t','r',35],'ensemble-topo':['tl',0,0,'t','l',35]}},
+ a:{p:{ensemble:[267,54],magma:[112,230],monoide:[112,410],groupe:[112,590],anneau:[112,770],corps:[112,950],algebre:[422,770],vectoriel:[422,230]}},
+ m:{p:{ensemble:[195,70],mesurable:[195,335],mesure:[195,578]},routes:{'ensemble-mesurable':['bt',213,211],'mesurable-mesure':['bt',213,459]}}
+};
+const points={l:[-1,0],r:[1,0],t:[0,-1],b:[0,1]};
+const startAt=(id,port)=>graph.p[id].map((z,i)=>z+points[port][i]*taille(id)[i]/2);
+// Libellés et positions par vue, en coordonnées du graphe.
+const labels = {
+ "tout": {
+  "ensemble-magma": [
+   "Loi interne",
+   730,
+   454
+  ],
+  "magma-monoide": [
+   "Associativité|et neutre",
+   574,
+   336,
+   "start"
+  ],
+  "monoide-groupe": [
+   "Inverses",
+   387,
+   193
+  ],
+  "groupe-anneau": [
+   "Addition abélienne,|produit associatif,|unitaire et distributif",
+   236,
+   343,
+   "start"
+  ],
+  "anneau-corps": [
+   "0 ≠ 1, produit|commutatif,|inverses hors 0",
+   235,
+   645,
+   "start"
+  ],
+  "anneau-algebre": [
+   "Action de 𝕂|compatible",
+   404,
+   570,
+   "start"
+  ],
+  "vectoriel-algebre": [
+   "Produit bilinéaire,|associatif et unitaire",
+   713,
+   642
+  ],
+  "ensemble-mesurable": [
+   "Tribu 𝒜",
+   891,
+   359,
+   "start"
+  ],
+  "mesurable-mesure": [
+   "Mesure μ",
+   891,
+   157,
+   "start"
+  ],
+  "ensemble-topo": [
+   "Ouverts",
+   1020,
+   453
+  ],
+  "topo-connexe": [
+   "Sans coupure|en deux ouverts",
+   1366,
+   320
+  ],
+  "connexe-arcs": [
+   "Chemins|continus",
+   1663,
+   183
+  ],
+  "topo-separe": [
+   "Voisinages|disjoints",
+   1351,
+   398
+  ],
+  "separe-localcompact": [
+   "Voisinages|compacts",
+   1663,
+   398
+  ],
+  "localcompact-compact": [
+   "Sous-recouvrement|fini",
+   2010,
+   398
+  ],
+  "topo-sepa": [
+   "Partie dense au|plus dénombrable",
+   1183,
+   226,
+   "end"
+  ],
+  "sepa-polonais": [
+   "Distance complète compatible",
+   1685,
+   25
+  ],
+  "topo-metrique": [
+   "Distance|compatible",
+   1437,
+   568
+  ],
+  "metrique-precompact": [
+   "Recouvrement fini|par boules de rayon ε|pour tout ε > 0",
+   1650,
+   585
+  ],
+  "metrique-complet": [
+   "Complétude",
+   1623,
+   897
+  ],
+  "complet-polonais": [
+   "Séparabilité",
+   2510,
+   445
+  ],
+  "precompact-compact": [
+   "Si complet",
+   2091,
+   570
+  ],
+  "ensemble-vectoriel": [
+   "Addition|et scalaires",
+   890,
+   586,
+   "start"
+  ],
+  "vectoriel-evt": [
+   "Topologie|compatible",
+   1036,
+   661
+  ],
+  "topo-evt": [
+   "Opérations|continues",
+   1183,
+   593,
+   "end"
+  ],
+  "evt-localconvexe": [
+   "Base locale|convexe",
+   1183,
+   848,
+   "end"
+  ],
+  "localconvexe-convexe": [
+   "Voisinage|convexe",
+   1030,
+   919
+  ],
+  "vectoriel-convexe": [
+   "Segments|inclus",
+   853,
+   872,
+   "end"
+  ],
+  "localconvexe-frechet": [
+   "Distance complète|invariante par|translation",
+   1182,
+   1145,
+   "end"
+  ],
+  "complet-frechet": [
+   "Structure vectorielle localement convexe|et distance invariante par translation",
+   1920,
+   1397
+  ],
+  "evt-norme": [
+   "Norme|compatible",
+   1332,
+   899,
+   "end"
+  ],
+  "metrique-norme": [
+   "Norme|induisant d",
+   1520,
+   841,
+   "start"
+  ],
+  "norme-banach": [
+   "Complétude",
+   1630,
+   1094
+  ],
+  "complet-banach": [
+   "Norme|induisant d",
+   1816,
+   968,
+   "end"
+  ],
+  "norme-prehilbert": [
+   "Produit scalaire|compatible",
+   1521,
+   1140,
+   "start"
+  ],
+  "banach-reflexif": [
+   "J(E) = E**",
+   2001,
+   924
+  ],
+  "banach-hilbert": [
+   "Norme issue d’un|produit scalaire",
+   1932,
+   1227
+  ],
+  "reflexif-hilbert": [
+   "Loi du|parallélogramme",
+   2189,
+   1103,
+   "start"
+  ],
+  "prehilbert-hilbert": [
+   "Complétude",
+   1779,
+   1248
+  ],
+  "hilbert-euclidien": [
+   "Dimension|finie sur ℝ",
+   2359,
+   1236
+  ]
+ },
+ "accueil": {
+  "vectoriel-algebre": [
+   "Produit bilinéaire,|associatif et unitaire",
+   548,
+   406
+  ],
+  "complet-banach": [
+   "Norme|induisant d",
+   1199,
+   521
+  ],
+  "ensemble-vectoriel": [
+   "Lois vectorielles"
+  ],
+  "magma-monoide": [
+   "Associativité|et neutre",
+   421,
+   198,
+   "start"
+  ],
+  "groupe-anneau": [
+   "Addition abélienne,|produit associatif,|unitaire et distributif",
+   93,
+   246,
+   "start"
+  ],
+  "anneau-corps": [
+   "0 ≠ 1, produit commutatif,|inverses hors 0",
+   94,
+   474,
+   "start"
+  ],
+  "topo-connexe": [
+   "Connexité",
+   1055,
+   195,
+   "start"
+  ],
+  "topo-compact": [
+   "Compacité",
+   1267,
+   237
+  ],
+  "topo-metrique": [
+   "Distance|compatible",
+   1201,
+   394
+  ],
+  "norme-banach": [
+   "Complétude",
+   947,
+   621
+  ],
+  "anneau-algebre": [
+   "Action de 𝕂",
+   285,
+   440
+  ]
+ },
+ "a": {
+  "groupe-anneau": [
+   "Addition abélienne,|produit associatif,|unitaire et distributif",
+   304,
+   302
+  ],
+  "anneau-corps": [
+   "0 ≠ 1, produit commutatif,|inverses hors 0",
+   523,
+   473,
+   "start"
+  ],
+  "anneau-algebre": [
+   "Action compatible de 𝕂"
+  ],
+  "vectoriel-algebre": [
+   "Produit bilinéaire,|associatif et unitaire",
+   962,
+   211
+  ]
+ },
+ "t": {
+  "topo-sepa": [
+   "Partie dense au|plus dénombrable",
+   337,
+   190,
+   "end"
+  ],
+  "sepa-polonais": [
+   "Distance complète compatible",
+   869,
+   17
+  ],
+  "topo-connexe": [
+   "Sans coupure|en deux ouverts",
+   519,
+   202
+  ],
+  "connexe-arcs": [
+   "Chemins|continus",
+   885,
+   121
+  ],
+  "topo-separe": [
+   "Voisinages|disjoints",
+   538,
+   322
+  ],
+  "separe-localcompact": [
+   "Voisinages|compacts",
+   884,
+   322
+  ],
+  "localcompact-compact": [
+   "Sous-recouvrement|fini",
+   1229,
+   267
+  ],
+  "metrique-precompact": [
+   "Recouvrement fini par boules|de rayon ε pour tout ε > 0",
+   757,
+   531
+  ],
+  "metrique-complet": [
+   "Complétude",
+   754,
+   804
+  ],
+  "precompact-compact": [
+   "Si complet",
+   1284,
+   461
+  ],
+  "complet-polonais": [
+   "Séparabilité",
+   1594,
+   462,
+   "end"
+  ],
+  "topo-metrique": [
+   "Distance compatible",
+   557,
+   481
+  ]
+ },
+ "v": {
+  "topo-evt": [
+   "Lois|continues",
+   222,
+   5
+  ],
+  "ensemble-vectoriel": [
+   "Addition|et scalaires",
+   222,
+   263
+  ],
+  "vectoriel-evt": [
+   "Topologie compatible",
+   379,
+   169,
+   "end"
+  ],
+  "evt-localconvexe": [
+   "Base locale|convexe",
+   578,
+   4
+  ],
+  "evt-norme": [
+   "Norme compatible",
+   630,
+   120
+  ],
+  "localconvexe-frechet": [
+   "Distance complète|invariante par translation",
+   945,
+   118
+  ],
+  "vectoriel-convexe": [
+   "Segments inclus"
+  ],
+  "banach-reflexif": [
+   "J(E) = E**"
+  ],
+  "reflexif-hilbert": [
+   "Loi du|parallélogramme",
+   1449,
+   475,
+   "start"
+  ],
+  "banach-hilbert": [
+   "Produit scalaire|compatible",
+   1141,
+   453,
+   "end"
+  ],
+  "hilbert-euclidien": [
+   "Dimension|finie sur ℝ",
+   1459,
+   534
+  ],
+  "norme-prehilbert": [
+   "Produit scalaire|compatible",
+   774,
+   427,
+   "start"
+  ]
+ },
+ "accueilMobile": {
+  "ensemble-mesurable": [
+   "Tribu 𝒜",
+   292,
+   146,
+   "start"
+  ],
+  "mesurable-mesure": [
+   "Mesure μ",
+   294,
+   0,
+   "start"
+  ],
+  "ensemble-magma": [
+   "Loi interne",
+   190,
+   201
+  ],
+  "ensemble-topo": [
+   "Ouverts",
+   362,
+   201
+  ],
+  "magma-groupe": [
+   "Associativité,|neutre et|inverses",
+   98,
+   405,
+   "end"
+  ],
+  "topo-metrique": [
+   "Distance|compatible",
+   456,
+   404,
+   "start"
+  ],
+  "ensemble-vectoriel": [
+   "Lois vectorielles",
+   291,
+   621,
+   "start"
+  ],
+  "vectoriel-norme": [
+   "Norme",
+   294,
+   766,
+   "start"
+  ]
+ },
+ "aMobile": {
+  "ensemble-magma": [
+   "Loi interne",
+   92,
+   126
+  ],
+  "ensemble-vectoriel": [
+   "Lois vectorielles",
+   429,
+   126,
+   "middle"
+  ],
+  "magma-monoide": [
+   "Associativité et neutre",
+   130,
+   319,
+   "start"
+  ],
+  "monoide-groupe": [
+   "Inverses",
+   130,
+   505,
+   "start"
+  ],
+  "groupe-anneau": [
+   "Addition abélienne, produit|associatif, unitaire et distributif",
+   130,
+   684,
+   "start"
+  ],
+  "anneau-corps": [
+   "0 ≠ 1, produit commutatif,|inverses hors 0",
+   130,
+   866,
+   "start"
+  ],
+  "vectoriel-algebre": [
+   "Produit bilinéaire,|associatif et unitaire",
+   403,
+   477,
+   "end"
+  ],
+  "anneau-algebre": [
+   "Action|de 𝕂",
+   267,
+   743
+  ]
+ }
+};
+// En portrait, la carte se lit de haut en bas. Les conditions restent
+// horizontales et reprennent les textes de la vue complète sur ordinateur.
+phone.tout={
+ p:{
+  groupe:[300,160],anneau:[740,160],corps:[1180,160],
+  monoide:[300,490],magma:[740,490],algebre:[1180,490],
+  mesure:[120,870],mesurable:[430,870],ensemble:[740,870],vectoriel:[1180,870],convexe:[1570,870],
+  sepa:[120,1250],topo:[740,1250],evt:[1070,1250],localconvexe:[1380,1250],frechet:[1690,1250],
+  connexe:[430,1630],separe:[740,1630],metrique:[1050,1630],norme:[1380,1630],prehilbert:[1690,1630],
+  arcs:[430,2010],localcompact:[740,2010],precompact:[1050,2010],complet:[1190,2280],
+  polonais:[120,2500],compact:[740,2500],banach:[1380,2600],
+  reflexif:[1090,2920],hilbert:[1690,2920],euclidien:[1690,3210]
+ },
+ routes:{
+  'topo-connexe':['lb',0,0,'l','t',160],
+  'topo-metrique':['rt',0,0,'r','t',156],
+  'localconvexe-convexe':['tb'],'evt-norme':['br',0,0,'b','l',154],
+  'metrique-complet':['rb',0,0,'r','t',156],
+  'complet-polonais':['bb',0,0,'b','b',520],
+  'precompact-compact':['bl',0,0,'b','r',154],
+  'complet-banach':['bt',0,0,'b','t',85],'banach-hilbert':['rt'],
+  'banach-reflexif':['lt']
+ },hide:vue.tout.hide
+};
+const portraitText={
+ 'groupe-anneau':[520,94],'anneau-corps':[960,94],'monoide-groupe':[320,327,'start'],
+ 'magma-monoide':[520,445],'anneau-algebre':[1023,315,'start'],'vectoriel-algebre':[1158,684,'end'],
+ 'ensemble-magma':[765,680,'start'],'ensemble-mesurable':[574,824],'mesurable-mesure':[276,827],
+ 'ensemble-vectoriel':[954,819],'ensemble-topo':[760,1084,'start'],'vectoriel-evt':[1090,1060,'end'],
+ 'vectoriel-convexe':[1378,825],'localconvexe-convexe':[1542,1054,'start'],
+ 'topo-sepa':[413,1196],'sepa-polonais':[137,1830,'start'],'topo-connexe':[402,1458,'end'],
+ 'topo-separe':[758,1440,'start'],'topo-metrique':[935,1458],'topo-evt':[900,1191],
+ 'evt-localconvexe':[1228,1191],'localconvexe-frechet':[1540,1164],'evt-norme':[1239,1462],
+ 'connexe-arcs':[451,1805,'start'],'separe-localcompact':[759,1750,'start'],
+ 'localcompact-compact':[718,2217,'end'],'metrique-precompact':[1028,1890,'end'],
+ 'metrique-complet':[1252,1988,'start'],'metrique-norme':[1290,1710],'precompact-compact':[914,2376],
+ 'norme-prehilbert':[1533,1540],'norme-banach':[1400,2061,'start'],
+ 'complet-banach':[1208,2476],'complet-polonais':[512,2898],
+ 'complet-frechet':[1370,3351],'banach-reflexif':[1110,2780,'start'],
+ 'banach-hilbert':[1556,2774,'end'],'reflexif-hilbert':[1390,2870],
+ 'prehilbert-hilbert':[1710,2200,'start'],'hilbert-euclidien':[1666,3070,'end']
+};
+labels.toutMobile=Object.fromEntries(Object.entries(portraitText).map(([k,xy])=>[k,[labels.tout[k][0],...xy]]));
+function edgeText(key,base,lx,ly,anchor) {
+ const compact=graph===phone[mode]&&mode!=='m';
+ const set=labels[mode+(compact?'Mobile':'')];
+ const [text,x=lx,y=ly,align=graph===phone.tout?'middle':anchor]=set?.[key]||[base];
+ const lines=text.split('|'),step=mode==='tout'?22:20;
+ const rows=lines.map((part,i)=>'<tspan x="'+x+'" y="'+(y+(i-(lines.length-1)/2)*step)+'">'+part+'</tspan>').join('');
+ return '<text class="linklabel" x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+rows+'</text>';
+}
+function connection(data){
+ const [a,b,label,detail,conditional]=data,key=a+'-'+b;
+ const [x,y]=graph.p[a], [u,v]=graph.p[b];
+ const horizontal=Math.abs(x-u)>Math.abs(y-v);
+ let config=graph.routes?.[key]||[],dir=config[0]||(horizontal?(x<u?'rl':'lr'):(y<v?'bt':'tb'));
+ let p=config[3]||dir[0],q=config[4]||dir[1];
+ const A=startAt(a,p),B=startAt(b,q);
+ // Écarter les flèches qui arrivaient exactement au même point.
+ if(b==='hilbert'&&q==='t')B[0]+=a==='banach'?-47:mode==='v'?47:0;
+ if(graph===vue.tout&&a==='complet'&&b==='polonais')A[1]-=19;
+ if(graph===phone.tout&&key==='topo-connexe')A[1]+=18;
+ if(graph===phone.tout&&key==='topo-metrique')A[1]+=18;
+ if(graph===phone.tout&&key==='evt-norme'){A[0]+=58;B[1]-=26}
+ if(graph===phone.tout&&key==='metrique-complet')A[1]+=24;
+ if(graph===phone.tout&&key==='complet-banach'){A[0]+=56;B[0]-=55}
+ if(graph===phone.tout&&key==='complet-polonais')A[0]-=52;
+ if(graph===phone.tout&&key==='anneau-algebre')A[1]+=23;
+ if(graph===phone.tout&&key==='banach-hilbert')B[0]-=54;
+ if(graph===vue.tout&&a==='topo'&&b==='connexe')A[0]+=45;
+ const d=config[5]||Math.max(30,Math.hypot(A[0]-B[0],A[1]-B[1])*(points[p][0]===-points[q][0]?.44:.53));
+ const C=A.map((z,i)=>z+points[p][i]*d),D=B.map((z,i)=>z+points[q][i]*d);
+ const needle=B.map((z,i)=>z+points[q][i]*9);
+ const mid=A.map((z,i)=>(z+3*C[i]+3*D[i]+B[i])/8);
+ let lx=config[1]??mid[0]+(horizontal?0:14),ly=config[2]??mid[1]+(horizontal?-16:6);
+ let anchor=(config[1]!==undefined||horizontal)?'middle':'start';
+ const turn={t:90,b:-90,l:0,r:180}[q];
+ if(mode==='m'&&portrait()){anchor='start';lx=209}
+ const color=family(b);
+ const textLabel=edgeText(key,label,lx,ly,anchor);
+ const access='role="button" aria-haspopup="dialog" tabindex="0" aria-label="'+nameOf(a)+' vers '+nameOf(b)+'. '+detail+'"';
+ if(graph===phone.tout&&key==='complet-frechet'){
+  return `<g class="edge ${color}" data-a="${a}" data-b="${b}" ${access}><title>${detail}</title><path class="line" d="M1190 2323 C1190 2515 938 2665 938 2980 V3260 Q938 3406 1080 3406 H1770 Q1880 3406 1880 3294 V1390 Q1880 1250 1808 1250" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-dasharray="6 6"/><path d="M1797 1250l13 -6 -2 6 2 6Z" fill="currentColor"/>${textLabel}</g>`;
+ }
+ if(mode==='tout'&&key==='complet-frechet'){
+  return `<g class="edge ${color}" data-a="${a}" data-b="${b}" ${access}><title>${detail}</title><path class="line" d="M1942 894 C2320 894 2734 792 2734 1150 L2734 1280 Q2734 1442 2570 1442 H1352 Q1200 1442 1200 1328" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-dasharray="6 6"/><path d="M1200 1316l-6 13 6-2 6 2Z" fill="currentColor"/>${textLabel}</g>`;
+ }
+ return `<g class="edge ${color}" data-a="${a}" data-b="${b}" ${access}><title>${nameOf(a)} → ${nameOf(b)}. ${detail}</title><path class="line" d="M${A} C${C} ${D} ${needle}" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" ${conditional?'stroke-dasharray="6 6"':''}/><path d="M0 0 -12 -5.6 -10 0 -12 5.6Z" fill="currentColor" transform="translate(${B}) rotate(${turn})"/>${textLabel}</g>`;
+}
+function box(k) {
+ const [x,y]=graph.p[k], [w,h]=taille(k), name=nameOf(k);
+ const special=k==='ensemble';
+ const cut={evt:'Espace vectoriel<br>topologique',localcompact:'Espace<br>localement<br>compact',localconvexe:'Espace<br>localement<br>convexe',arcs:'Espace<br>connexe par arcs',norme:'Espace<br>vectoriel normé',convexe:'Partie<br>convexe'};
+ const display=cut[k]||name.replace('Espace ','Espace<br>');
+ const title=special?'<i>E</i><span>Ensemble</span>':figure(k)+'<span class="label"><span>'+display+'</span>'+(family(k)==='a'?'<span class="notation">'+info(k)+'</span>':'')+'</span>';
+ return `<button class="node ${family(k)} ${name.length>20?'long':''} ${special?'root':''}" data-node="${k}" aria-label="${name}" aria-expanded="false" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">${title}</button>`;
+}
+function rebuild(){
+ graph=portrait()&&phone[mode]?phone[mode]:vue[mode];
+ if(chosen&&!graph.p[chosen])graph=vue[mode];
+ shownEdges=liens.filter(([a,b])=>graph.p[a]&&graph.p[b]&&!graph.hide?.includes(a+'-'+b)&&!(graph.p.monoide&&a==='magma'&&b==='groupe')&&!(mode==='v'&&a==='localconvexe'&&b==='convexe'));
+ $('#edges').setAttribute('data-mode',mode);
+ $('#edges').innerHTML=shownEdges.map(connection).join('');
+ document.querySelectorAll('#edges .line').forEach(line=>{
+  const hit=line.cloneNode(false);
+  hit.setAttribute('class','target');hit.setAttribute('stroke','transparent');hit.removeAttribute('stroke-dasharray');
+  hit.setAttribute('stroke-width', '18');hit.setAttribute('vector-effect','non-scaling-stroke');line.before(hit);
+ });
+ $('#nodes').innerHTML=Object.keys(graph.p).map(box).join('');
+ byKey={};$$('.node').forEach(el=>{
+  const k=el.dataset.node;byKey[k]=el;
+  el.addEventListener('click',ev=>{if(ignoreTap&&ev.detail)return;openCard(k,true)});
+  el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))ensure(k)});
+  el.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse'&&!gesture&&!chosen)paint(k,true)});
+  el.addEventListener('pointerleave',()=>{if(!chosen)paint('')});
+ });
+ $$('.edge').forEach(g=>{
+  g.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)readEdge(g)}
+  });
+  g.addEventListener('focus',()=>{
+   if(!g.matches(':focus-visible'))return;
+   const box=g.querySelector('.linklabel').getBBox(),{cx,cy,W,H}=frame();
+   const x=box.x+box.width/2,y=box.y+box.height/2;
+   if(scale<.72||Math.abs(x*scale+tx-cx)>(W-box.width*scale)/2||Math.abs(y*scale+ty-cy)>(H-box.height*scale)/2){
+    scale=Math.min(Math.max(scale,1),Math.max(.7,W/(box.width+16)));
+    tx=cx-x*scale;ty=cy-y*scale;draw();
+   }
+  });
+ });
+ $$('#branches button').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode));
+ $('#full').innerHTML=mode==='tout'?ico('layers')+'Vue simplifiée':ico('map')+'Carte complète';
+ $('#full').setAttribute('aria-label',mode==='tout'?'Vue simplifiée':'Carte complète');
+ const tab=$('#branches button[aria-pressed=true]');
+ if(tab && tab.parentElement?.scrollWidth>tab.parentElement?.clientWidth)tab.scrollIntoView({inline:'nearest',block:'nearest'});
+ $('#live').textContent=captions[mode]+', '+Object.keys(graph.p).length+' notions.';
+ paint(chosen);
+}
+function draw(){
+ world.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${scale})`;
+ $('.hint').hidden=Math.abs(scale-fitZoom)>.001||!!gesture;
+ $('#level').textContent=Math.round(scale*100)+' %';
+ $('#read').hidden=scale>=.73;
+ $('#minus').disabled=scale<=minScale()+.001;
+ $('#plus').disabled=scale>=2.999;
+}
+function frame(){
+ const w=map.clientWidth,h=map.clientHeight,compact=isSmall()&&chosen;
+ const top=compact?10:$('#bar').getBoundingClientRect().bottom-map.getBoundingClientRect().top+Math.min(25,h*.032);
+ const bot=compact?10:h-$('#zoom').getBoundingClientRect().top+map.getBoundingClientRect().top+9;
+ const margin=w<650?13:Math.min(62,w*.039);
+ return {w,h,cx:w/2,cy:(top+h-bot)/2,W:w-2*margin,H:Math.max(80,h-top-bot)};
+}
+function fit(){
+ let x1=1e4,x2=-1e4,y1=1e4,y2=-1e4;
+ for(const [k,[x,y]] of Object.entries(graph.p)){
+  const [w,h]=taille(k);x1=Math.min(x1,x-w/2);x2=Math.max(x2,x+w/2);y1=Math.min(y1,y-h/2);y2=Math.max(y2,y+h/2);
+ }
+ if(graph===phone.tout){x2+=92;y1-=66;y2+=165}
+ else if(mode==='tout'){x2+=100;y2+=148}
+ if(mode==='t')x2+=242;
+ if(mode==='v')y1-=12;
+ if(graph===phone.accueil){x1-=26;x2+=10}
+ else if(mode==='accueil')x2+=12;
+ const {W,H,cx,cy}=frame();
+ scale=fitZoom=Math.max(.08,Math.min(W/(x2-x1),H/(y2-y1),mode==='m'?1.26:1.35));
+ tx=cx-(x2+x1)/2*scale;ty=cy-(y2+y1)/2*scale;
+ draw();
+}
+function minScale(){return Math.min(.25,fitZoom)}
+function zoomTo(z,x,y){
+ const {cx,cy}=frame();x??=cx;y??=cy;
+ const prev=scale;scale=Math.min(3,Math.max(minScale(),z));
+ tx=x-(x-tx)*scale/prev;ty=y-(y-ty)*scale/prev;draw();
+}
+function readingZoom(){
+ const {cx,cy}=frame();
+ if(chosen||Math.abs(scale-fitZoom)<.001){
+  const [x,y]=graph.p[chosen||'ensemble'];
+  scale=1;tx=cx-x;ty=cy-y;draw();
+ }else zoomTo(1);
+ $('#level').focus({preventScroll:true});
+}
+function focusNode(k,restore=false){
+ const [x,y]=graph.p[k],{cx,cy,W,H}=frame();
+ const ideal=Math.max(.55,Math.min(1.05,Math.max(.85,W/900),H/138,W/(taille(k)[0]+6)));
+ scale=restore?ideal:Math.max(scale,ideal);
+ tx=cx-x*scale;ty=cy-y*scale;draw();
+}
+function ensure(k){
+ const [x,y]=graph.p[k],[w,h]=taille(k),{cx,cy,W,H}=frame();
+ if(scale<.72||w*scale>W||h*scale>H)focusNode(k,true);
+ else if(Math.abs(x*scale+tx-cx)>(W-w*scale)/2||Math.abs(y*scale+ty-cy)>(H-h*scale)/2)focusNode(k);
+}
+function paint(k,hover=false){
+ const near=new Set([k]);shownEdges.forEach(([a,b])=>{if(a===k)near.add(b);if(b===k)near.add(a)});
+ for(const [id,el] of Object.entries(byKey)){
+  el.classList.toggle('dim',!!k&&!hover&&!near.has(id));el.classList.toggle('selected',chosen===id);el.setAttribute('aria-expanded',chosen===id);
+ }
+ $$('.edge').forEach(g=>{
+  const on=g.dataset.a===k||g.dataset.b===k;
+  g.classList.toggle('active',on);g.classList.toggle('dim',!!k&&!hover&&!on)
+ });
+}
+function go(next){
+ origin=null;chosen='';panel.hidden=true;document.body.classList.remove('withPanel');mode=next;
+ rebuild();fit();
+}
+function neighbor(l,incoming){
+ const k=l[incoming?0:1];
+ return `<button class="neighbor ${family(k)}" data-rel="${k}"><i class="dot"></i><span><b>${nameOf(k)}</b><small>${l[3]}</small></span></button>`
+}
+function titleFor(k){
+ return `<div class="name ${family(k)}">${figure(k)}<div><h2>${nameOf(k)}</h2><div class="symbol">${info(k)}</div></div></div>`;
+}
+function explain(k){
+ const f=fiches[k];
+ return `<p class="intro">${f.intuition}</p><h3>Définition</h3><p>${f.definition}</p><h3>${ico('bulb')} Exemple</h3><p>${f.exemple}</p><div class="highlight"><h3>${ico('alert')} Point de vigilance</h3><p>${f.piege}</p></div>`;
+}
+let origin=null;
+function openCard(k,toggle=false){
+ if(toggle&&chosen===k){closeCard();return}
+ if(!chosen)origin={tx,ty,scale,mode,first:k};
+ const rebuildNeeded=!graph.p[k];
+ if(rebuildNeeded)mode='tout';
+ chosen=k;const f=family(k);
+ const cardLinks=liens.filter(([a,b])=>!(a==='magma'&&b==='groupe'));
+ const before=cardLinks.filter(([,b])=>b===k),after=cardLinks.filter(([a])=>a===k);
+ panel.className=f;
+ panel.innerHTML=`<div class="panelTop"><div class="category"><i class="dot"></i> ${familles[f]}</div><button class="close" aria-label="Fermer la fiche" id="closeCard">${ico('close')}</button></div>
+ <div class="scroll" tabindex="0">${titleFor(k)}${explain(k)}
+ ${before.length?'<h3>Comment y arrive-t-on ?</h3>'+before.map(l=>neighbor(l,true)).join(''):''}
+ ${after.length?'<h3>Pour aller plus loin</h3>'+after.map(l=>neighbor(l,false)).join(''):''}
+ </div><div class="panelBottom"><button id="compareThis">${ico('compare')} Comparer avec un autre espace</button></div>`;
+ panel.hidden=false;document.body.classList.add('withPanel');
+ if(rebuildNeeded)rebuild();
+ paint(k);focusNode(k,true);
+ $('#closeCard').onclick=closeCard;
+ $('#compareThis').onclick=()=>compare(k);
+ $$('.neighbor').forEach(b=>b.onclick=()=>openCard(b.dataset.rel));
+ $('#live').textContent='Fiche ouverte. '+nameOf(k)+'. '+fiches[k].intuition;
+ $('#closeCard').focus({preventScroll:true});
+}
+function closeCard(){
+ const id=chosen;chosen='';panel.hidden=true;document.body.classList.remove('withPanel');paint('');
+ if(origin&&mode===origin.mode&&origin.first===id){({scale,tx,ty}=origin);draw()}else{fit();if(id&&graph.p[id])focusNode(id,true)}
+ origin=null;(byKey[id]||map).focus({preventScroll:true});
+}
+const aliases={topo:'ouverts voisinage continu',ensemble:'ensemble e',separe:'hausdorff t2',mesurable:'tribu sigma-algebre sigma algebre σ-algebre',mesure:'mesure integration probabilite',norme:'evn norme longueur',evt:'evt',prehilbert:'produit scalaire pre-hilbertien orthogonalite',hilbert:'produit scalaire l2 ℓ² parallelogramme',banach:'complet evn',complet:'cauchy completude',reflexif:'bidual reflexivite',metrique:'distance boule',compact:'borel lebesgue compacite',sepa:'denombrable densite',precompact:'totalement borne precompacite',localcompact:'compacite locale',localconvexe:'convexite locale',arcs:'chemin continu',connexe:'connexite',frechet:'convergence coordonnee',convexe:'convexite',magma:'loi interne',polonais:'separable metrisable',vectoriel:'ev scalaire',euclidien:'dimension finie pythagore'};
+const ordered=Object.keys(espaces).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'fr'));
+let matches=[],hoverIndex=0;
+function search(){
+ finder.classList.add('open');query.setAttribute('aria-expanded','true');
+ const q=plain(query.value);
+ matches=ordered.filter(k=>plain(nameOf(k)+' '+k+' '+(aliases[k]||'')+' '+info(k)).includes(q)).sort((a,b)=>Number(plain(nameOf(b)).includes(q))-Number(plain(nameOf(a)).includes(q)));
+ if(!q)matches=['ensemble',...matches.filter(k=>k!=='ensemble')];
+ const list=$('#results');list.hidden=false;
+ list.innerHTML=matches.map((k,i)=>`<button tabindex="-1" class="${family(k)}" id="opt-${i}" role="option" aria-selected="${i===0}">${figure(k)}${nameOf(k)}</button>`).join('')||'<p>Aucun résultat. Essaie « norme », « distance » ou « Banach ».</p>';
+ hoverIndex=0;list.scrollTop=0;query.setAttribute('aria-activedescendant',matches.length?'opt-0':'');
+ [...list.querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>selectResult(i));
+}
+function selectResult(i){
+ const k=matches[i];if(!k)return;clearSearch();openCard(k);origin=null
+}
+function clearSearch(){
+ finder.classList.remove('open');query.value='';query.setAttribute('aria-expanded','false');query.removeAttribute('aria-activedescendant');$('#results').hidden=true;query.blur();
+}
+query.onfocus=search;query.oninput=search;
+$('#loupe').onclick=()=>{finder.classList.add('open');query.focus();search()};
+$('#cancel').onclick=clearSearch;
+document.addEventListener('pointerdown',e=>{if(!finder.contains(e.target)&&finder.classList.contains('open'))clearSearch()});
+finder.addEventListener('focusout',e=>{if(e.relatedTarget&&!finder.contains(e.relatedTarget))clearSearch()});
+query.onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();clearSearch();return}
+ if(e.key==='Enter'){e.preventDefault();selectResult(hoverIndex);return}
+ if(!['ArrowDown','ArrowUp'].includes(e.key)||!matches.length)return;
+ e.preventDefault();$('#opt-'+hoverIndex).setAttribute('aria-selected','false');
+ hoverIndex=(hoverIndex+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length;
+ let el=$('#opt-'+hoverIndex);el.setAttribute('aria-selected','true');query.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'});
+};
+function modal(title,body,wide=false){
+ dialog.className=wide?'wide':'';
+ dialog.innerHTML=`<div class="modalTitle"><h2 id="modalTitle">${title}</h2><button class="close" aria-label="Fermer">${ico('close')}</button></div><div class="dialogBody">${body}</div>`;
+ dialog.querySelector('.close').onclick=()=>dialog.close();dialog.showModal();dialog.scrollTop=0;
+}
+dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}});
+function guide(){
+ modal('Comment lire la carte ?',`
+ <p>Pars du cercle <b>Ensemble E</b>. Suis une flèche pour voir ce qu’on peut ajouter aux mêmes points. Clique sur une flèche pour lire la condition exacte. Sélectionne une notion pour retrouver sa définition, un exemple et les passages qui la relient aux autres.</p>
+ <h3>Dans quel sens lire les flèches ?</h3>
+ <p><b>Espace normé → Espace de Banach</b> se lit « si l’on exige en plus la complétude, on obtient un Banach ». En remontant, tout Banach est déjà normé.</p>
+ <p>Les <b>pointillés</b> signalent une condition de compatibilité, un lien entre branches ou un changement d’objet. Pour une partie convexe, on passe par exemple de E à une partie de E. Un espace métrique précompact est compact si et seulement s’il est aussi complet. Les flèches indiquent ce qu’on choisit ou ce qu’on exige. Leur absence ne permet pas de conclure que deux notions sont indépendantes.</p>
+ <h3>Se déplacer</h3>
+ <p>Fais glisser la carte avec la souris ou le doigt. Utilise la molette, le pincement ou les boutons de zoom. Un double-clic sur le fond agrandit la zone visée. Quand les libellés sont petits, le bouton <b>Lire</b> passe à 100 %. Sur une carte cadrée en entier, il part de l’ensemble E. Le bouton de recentrage ajuste toute la vue à l’écran. La carte complète affiche les 31 notions. Choisis une branche pour l’isoler ou <b>Vue simplifiée</b> pour retrouver les grandes étapes.</p>
+ <p>Au clavier, Tab parcourt les notions puis les flèches de la carte. Entrée ouvre la fiche ou le passage sélectionné. Les touches directionnelles déplacent la carte. Les touches + et − changent le zoom, 0 recentre la vue, / lance la recherche et Échap ferme la fiche.</p>
+ <details><summary>Conventions et lectures</summary>
+ <p>Les espaces vectoriels d’analyse sont réels ou complexes. Les espaces compacts et localement compacts sont supposés séparés. « Précompact » signifie totalement borné pour la distance donnée. Les anneaux sont unitaires, les corps commutatifs et les algèbres associatives unitaires.</p>
+ <p>Pour approfondir une notion, consulte ces cours universitaires en accès libre.</p>
+ <a href="https://www.imo.universite-paris-saclay.fr/~patrick.massot/enseignement/poly_alg/cha-anneaux_et_corps.html" target="_blank" rel="noopener noreferrer">Structures algébriques fondamentales · Patrick Massot</a>
+ <a href="https://www.imo.universite-paris-saclay.fr/~dominique.hulin/poly-integration.pdf#page=106" target="_blank" rel="noopener noreferrer">Intégration · Dominique Hulin</a>
+ <a href="https://www.imo.universite-paris-saclay.fr/~david.harari/enseignement/topo25/topo25.pdf" target="_blank" rel="noopener noreferrer">Topologie et analyse fonctionnelle · David Harari</a>
+ <a href="https://www.math.univ-toulouse.fr/~fboyer/_media/enseignements/m1af/poly_af_m1.pdf?rev=1450038750" target="_blank" rel="noopener noreferrer">Analyse fonctionnelle · Franck Boyer</a>
+ <a href="https://math.univ-lyon1.fr/~melleray/M2-09.pdf#page=41" target="_blank" rel="noopener noreferrer">Espaces polonais · Julien Melleray</a>
+ <a href="https://www.numdam.org/item/CIF_1972__6__1_0.pdf#page=12" target="_blank" rel="noopener noreferrer">Loi du parallélogramme · Institut Fourier</a>
+ </details>`);
+}
+const distinctions={
+ 'groupe vectoriel':'L’addition d’un espace vectoriel forme un groupe abélien. Il faut aussi une multiplication par les scalaires qui respecte les axiomes vectoriels. Dans ℤ, on sait additionner et soustraire, mais multiplier 1 par le réel 1/2 fait sortir de ℤ.',
+ 'anneau corps':'Dans un anneau unitaire, la multiplication peut être non commutative et les inverses peuvent manquer. Pour obtenir un corps au sens retenu ici, il faut la commutativité, 0 ≠ 1 et un inverse pour chaque élément non nul. Ainsi 2 a un inverse dans ℚ, mais pas dans ℤ.',
+ 'anneau algebre':'Une algèbre associative unitaire possède une structure d’anneau et une action compatible des scalaires. Les matrices carrées réelles de taille 2 en donnent un exemple. Le produit matriciel est bilinéaire.',
+ 'topo mesurable':'Une topologie est stable par unions quelconques et intersections finies. Une tribu est stable par complémentaire et unions dénombrables. À partir des ouverts, on peut engendrer la tribu borélienne. Sur ℝ, [0, 1] est borélien sans être ouvert.',
+ 'topo mesure':'Une topologie décrit les ouverts. Une mesure donne une taille aux parties d’une tribu. On peut les associer en choisissant la tribu engendrée par les ouverts, puis une mesure sur cette tribu.',
+ 'separe metrique':'Toute distance sépare les points distincts. Deux boules de rayon d(x, y)/3 autour de x et de y sont disjointes. La séparation seule ne garantit pas qu’une topologie soit métrisable.',
+ 'metrique polonais':'Un espace métrique est muni d’une distance précise. Pour que sa topologie soit polonaise, elle doit être séparable et admettre une distance complète compatible. Cette distance peut différer de celle de départ, comme sur ]0, 1[.',
+ 'compact polonais':'Un compact métrisable est polonais. Toute distance compatible y est complète, et des recouvrements finis par des boules de rayon 1/n donnent une partie dense au plus dénombrable en réunissant leurs centres. Réciproquement, ℝ est polonais sans être compact.',
+ 'compact localcompact':'Un espace compact est localement compact car l’espace entier est un voisinage compact de chaque point. La réciproque échoue sur ℝ, où chaque point possède un voisinage compact mais la droite entière est non bornée.',
+ 'metrique compact':'La donnée d’une distance ne garantit pas la compacité. Dans un espace métrique, être compact revient à être complet et précompact. Ainsi [0, 1] est compact, tandis que ]0, 1[ est précompact et incomplet pour la distance usuelle.',
+ 'precompact complet':'Ces deux propriétés sont indépendantes. Avec la distance usuelle, ]0, 1[ est précompact et incomplet, tandis que ℝ est complet et non précompact. Réunies pour la même distance, elles caractérisent la compacité.',
+ 'precompact sepa':'Dans un espace métrique précompact, on peut choisir pour chaque entier n ≥ 1 un recouvrement fini par des boules de rayon 1/n. La réunion de leurs centres est au plus dénombrable et dense. À l’inverse, ℝ usuel est séparable et non précompact.',
+ 'sepa complet':'La complétude concerne les suites de Cauchy, la séparabilité l’existence d’une partie dense au plus dénombrable. ℚ usuel est séparable et incomplet. ℝ muni de la distance discrète est complet et non séparable.',
+ 'polonais separe':'Tout espace polonais est séparé puisqu’il admet une distance compatible. La séparation seule ne suffit pas. Sur ℝ discret, il n’existe aucune partie dense au plus dénombrable.',
+ 'convexe arcs':'Dans un espace vectoriel topologique réel ou complexe, toute partie convexe est connexe par arcs. Le chemin t ↦ (1 − t)x + ty relie x à y. Sur un cercle, on peut suivre un arc, mais la corde entre deux points distincts ne reste pas sur le cercle.',
+ 'convexe connexe':'Dans un espace vectoriel topologique réel ou complexe, une partie convexe est connexe. On peut même relier ses points par des segments. Le cercle est connexe sans être convexe.',
+ 'norme frechet':'Une norme induit une topologie localement convexe. Pour que cette topologie normée soit de Fréchet, il faut et il suffit que la norme soit complète. Inversement, il existe des espaces de Fréchet non normables, comme celui de toutes les suites réelles avec la convergence coordonnée par coordonnée.',
+ 'frechet hilbert':'Tout Hilbert est un Banach, donc un Fréchet. Pour passer d’un Fréchet à un Hilbert, il faut un produit scalaire dont la norme engendre la topologie donnée. Certains Fréchet ne sont même pas normables.',
+ 'localconvexe banach':'Dans un Banach, les boules centrées en zéro forment une base de voisinages convexes. La convexité locale ne garantit ni la complétude ni l’existence d’une norme qui induise la topologie.',
+ 'banach reflexif':'La complétude fait d’un espace normé un Banach. Pour la réflexivité, on exige en plus que tout élément du bidual s’écrive f ↦ f(x) pour un x de l’espace. Le Banach c₀ n’est pas réflexif.',
+ 'reflexif hilbert':'Tout Hilbert est réflexif. La réciproque échoue pour une norme donnée. Par exemple, ℝ² muni de la norme ‖·‖₁ est réflexif par sa dimension finie, mais cette norme viole la loi du parallélogramme.',
+ 'prehilbert euclidien':'Un espace euclidien est un préhilbertien réel de dimension finie. La complétude est alors automatique. Un préhilbertien peut être complexe, de dimension infinie ou incomplet.',
+ 'hilbert euclidien':'Un espace euclidien est un Hilbert réel de dimension finie. Un Hilbert peut être complexe ou de dimension infinie, comme l’espace des suites de carré sommable.',
+ 'polonais banach':'Avec sa topologie normée, un Banach est polonais exactement quand il est séparable. Sa norme fournit déjà une distance complète. Un espace polonais n’a pas forcément de structure vectorielle.',
+ 'hilbert polonais':'Un Hilbert est complet pour la distance de son produit scalaire. Sa topologie est polonaise exactement quand il est séparable. Par exemple, les suites réelles à support fini et coordonnées rationnelles forment une partie dénombrable dense de ℓ² réel.',
+ 'norme banach':'La complétude fait la différence. Les polynômes sur [0, 1] sont normés pour la norme uniforme, mais les sommes partielles de la série de exp convergent vers une fonction qui n’est pas un polynôme.',
+ 'banach hilbert':'Tout Hilbert est un Banach. Dans le plan, la norme euclidienne donne un Hilbert, alors que la norme ‖(x, y)‖₁ = |x| + |y| donne un Banach dont la norme ne provient pas d’un produit scalaire.',
+ 'banach frechet':'Un Banach est un Fréchet. En revanche, la convergence coordonnée par coordonnée sur toutes les suites réelles définit une topologie de Fréchet qu’aucune norme n’induit.',
+ 'prehilbert hilbert':'Un Hilbert est un préhilbertien complet pour la norme du produit scalaire. Les suites à support fini avec le produit scalaire usuel illustrent ce qui manque quand la complétude échoue.',
+ 'separe sepa':'« Séparé » concerne deux points distincts. « Séparable » demande une partie dense au plus dénombrable. Un ensemble non dénombrable discret est séparé mais non séparable. Deux points avec la topologie grossière donnent l’exemple inverse.',
+ 'compact precompact':'Dans le cadre métrique, être compact équivaut à être précompact et complet. L’intervalle ]0, 1[ usuel est précompact, mais la limite de la suite 1/n, pour n ≥ 2, lui échappe.',
+ 'compact complet':'En métrique, tout compact est complet. La droite ℝ est complète pour la distance usuelle, mais elle n’est pas compacte. Pour obtenir la compacité, il manque la précompacité.',
+ 'complet polonais':'La complétude porte sur une distance donnée. Être polonais porte sur une topologie séparable qui admet au moins une distance complète compatible. Une autre distance compatible peut être incomplète.',
+ 'metrique norme':'Une norme induit la distance d(x, y) = ‖x − y‖. Sur ℝ, la distance qui vaut 1 dès que x ≠ y ne provient d’aucune norme, car elle ne respecte pas l’homogénéité.',
+ 'metrique topo':'Les boules d’une distance engendrent une topologie. La topologie dont les seuls ouverts sont ∅ et E sur deux points ne vient d’aucune distance, car les deux points ne peuvent pas être séparés.',
+ 'mesure mesurable':'Une tribu précise à quelles parties on peut donner une mesure. La mesure fixe ensuite leurs valeurs. Sur les mêmes six faces d’un dé, le comptage donne une masse totale de 6 et la probabilité uniforme une masse totale de 1.',
+ 'connexe arcs':'Un chemin continu entre chaque paire de points garantit la connexité. La réciproque échoue pour l’adhérence du graphe de sin(1/x) sur ]0, 1].',
+ 'algebre corps':'Une algèbre admet une multiplication entre vecteurs. Ses éléments non nuls ne sont pas forcément inversibles. Dans un corps, ils le sont tous.',
+ 'convexe localconvexe':'Une partie est convexe si elle contient chaque segment entre deux de ses points. Un espace est localement convexe si l’origine admet une base de voisinages convexes.',
+ 'prehilbert banach':'La complétude est exigée pour un Banach, tandis que le produit scalaire caractérise un préhilbertien. Lorsque les deux conditions portent sur la même norme, on obtient un Hilbert.',
+ 'norme localconvexe':'Tout espace normé est localement convexe car les boules centrées en zéro sont convexes. Certaines topologies localement convexes, comme celle de la convergence simple sur les suites, ne proviennent d’aucune norme.'
+};
+// Seuls les passages qui conservent les structures nécessaires sont composés.
+// Les changements d’objet et les changements de distance restent des comparaisons directes.
+const composables=liens.filter(([x,y,,,cross])=>
+ !(x==='magma'&&y==='groupe')&&(!cross||['metrique-norme','complet-banach','complet-frechet'].includes(x+'-'+y)));
+function pathBetween(a,b){
+ const queue=[[a]],seen=new Set([a]);
+ while(queue.length){const path=queue.shift(),u=path.at(-1);
+  if(u===b)return path;
+  for(const [x,y] of composables)if(x===u&&!seen.has(y)){seen.add(y);queue.push([...path,y])}
+ }
+}
+function compare(a='norme',b){
+ b??=({banach:'hilbert',hilbert:'banach',norme:'banach',vectoriel:'norme',evt:'norme',frechet:'banach',prehilbert:'hilbert',euclidien:'hilbert',sepa:'separe',separe:'sepa',compact:'precompact',precompact:'compact',metrique:'topo',complet:'compact',connexe:'arcs',mesure:'mesurable',mesurable:'mesure',topo:'metrique',anneau:'corps',corps:'anneau',algebre:'corps',convexe:'localconvexe',localconvexe:'convexe',polonais:'complet'})[a]||liens.find(l=>l[0]===a)?.[1]||liens.find(l=>l[1]===a)?.[0]||'ensemble';
+ const chooser=(k,i)=>`<label class="${family(k)}"><select id="choice${i}" aria-label="${i?'Deuxième':'Première'} notion">${ordered.map(id=>'<option value="'+id+'" '+(id===k?'selected':'')+'>'+nameOf(id)+'</option>').join('')}</select>${ico('chev')}</label>`;
+ modal('Comparer deux notions',`<div class="choice">${chooser(a,0)}${chooser(b,1)}</div><div id="relation" aria-live="polite"></div><div class="pair"></div>`,true);
+ const update=()=>{
+  const ids=[$('#choice0').value,$('#choice1').value];
+  const [a,b]=ids;
+  ids.forEach((k,i)=>{$('#choice'+i).parentElement.className=family(k);[...$('#choice'+i).options].forEach(o=>o.disabled=o.value===ids[1-i])});
+  const direct=liens.find(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+  const route=direct?direct.slice(0,2):pathBetween(a,b)||pathBetween(b,a);
+  const text=distinctions[a+' '+b]||distinctions[b+' '+a];
+  let title='À retenir',desc=text;
+  if(!desc&&direct){
+   title=direct[4]?'Condition du passage':'Ce qu’on ajoute';
+   desc=direct[3];
+  }else if(!desc&&route){
+   title='Un chemin possible';
+   desc=route.slice(1).map((id,i)=>'<b>'+nameOf(id)+'</b> · '+liens.find(l=>l[0]===route[i]&&l[1]===id)[3]).join('</p><p>');
+  }else if(!desc){
+   title='Deux repères';
+   desc=ids.map(k=>'<b>'+nameOf(k)+'</b> · '+info(k)).join('</p><p>');
+  }
+  $('#relation').innerHTML='<strong>'+title+'</strong>'+(route?'<p class="chain">'+route.map(nameOf).join(' → ')+'</p>':'')+'<p>'+desc+'</p>';
+  $('.pair').innerHTML=ids.map(k=>`<section class="${family(k)}">${titleFor(k)}${explain(k)}<button class="primary" data-locate="${k}">${ico('fit')} Situer sur la carte</button></section>`).join('');
+  $$('[data-locate]').forEach(el=>el.onclick=()=>{dialog.close();openCard(el.dataset.locate);origin=null});
+ };
+ $('#choice0').onchange=update;$('#choice1').onchange=update;update();
+}
+function coords(e){const rect=map.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top]}
+function distance(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+function midPoint(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2]}
+function beginGesture(){
+ const [a,b]=pointers.values();
+ if(b){gesture={a:midPoint(a,b),dist:Math.max(distance(a,b),1),scale,tx,ty};ignoreTap=true}
+ else gesture=a?{a,scale,tx,ty}:null;
+}
+map.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ if(!pointers.size)ignoreTap=false;
+ pointers.set(e.pointerId,coords(e));beginGesture();
+});
+map.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId)||!gesture)return;
+ pointers.set(e.pointerId,coords(e));const [a,b]=pointers.values();
+ const now=b?midPoint(a,b):a;
+ if(!b&&!ignoreTap&&distance(gesture.a,now)<5)return;
+ if(!map.hasPointerCapture(e.pointerId))map.setPointerCapture(e.pointerId);
+ ignoreTap=true;map.classList.add('drag');paint(chosen);
+ const z=b?Math.max(minScale(),Math.min(3,gesture.scale*distance(a,b)/gesture.dist)):gesture.scale;
+ tx=now[0]-(gesture.a[0]-gesture.tx)*z/gesture.scale;
+ ty=now[1]-(gesture.a[1]-gesture.ty)*z/gesture.scale;scale=z;draw();
+});
+function endGesture(e){
+ if(!pointers.has(e.pointerId))return;
+ pointers.delete(e.pointerId);beginGesture();
+ if(!pointers.size){map.classList.remove('drag');if(ignoreTap)setTimeout(()=>{if(!pointers.size)ignoreTap=false},120)}
+}
+window.addEventListener('pointerup',endGesture);window.addEventListener('pointercancel',endGesture);
+function readEdge(edge){
+  const a=edge.dataset.a,b=edge.dataset.b,l=liens.find(t=>t[0]===a&&t[1]===b);
+  modal('Lire ce passage',`<h3>${nameOf(a)} → ${nameOf(b)}</h3><p>${l[3]}</p><div class="highlight ${family(b)}"><h3>${nameOf(b)}</h3><p>${fiches[b].exemple}</p></div><br><button class="primary" id="compareLink">Comparer ces deux notions</button>`);$('#compareLink').onclick=()=>{dialog.close();compare(a,b)};
+}
+map.addEventListener('click',e=>{if(ignoreTap||e.target.closest('.node'))return;
+ const edge=e.target.closest('.edge');
+ if(edge)readEdge(edge);
+ else if(chosen)closeCard();
+});
+map.addEventListener('dblclick',e=>{
+ if(e.target.closest('.node,.edge')||chosen)return;
+ e.preventDefault();zoomTo(Math.min(scale*1.65,3),...coords(e));
+});
+map.addEventListener('wheel',e=>{
+ e.preventDefault();
+ if(!e.ctrlKey&&!e.metaKey&&(e.shiftKey||Math.abs(e.deltaX)>.5)){tx-=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX;ty-=e.shiftKey?0:e.deltaY;draw();return}
+ let delta=e.deltaY*(e.deltaMode===1?16:1);
+ zoomTo(scale*Math.exp(-Math.max(-.45,Math.min(.45,delta*(e.ctrlKey?.009:.0022)))),...coords(e));
+},{passive:false});
+let initialZoom=1;
+map.addEventListener('gesturestart',e=>{e.preventDefault();initialZoom=scale});
+map.addEventListener('gesturechange',e=>{e.preventDefault();if(pointers.size<2)zoomTo(initialZoom*e.scale,...coords(e))});
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.target===query||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape'){if(finder.classList.contains('open'))clearSearch();else if(chosen)closeCard();return}
+ if(e.key==='/'){e.preventDefault();$('#loupe').click();return}
+ if(e.key==='+'||e.key==='=')zoomTo(scale*1.25);
+ else if(e.key==='-')zoomTo(scale/1.25);
+ else if(e.key==='0')fit();
+ else if(e.key.startsWith('Arrow')&&!panel.contains(e.target)){
+  e.preventDefault();tx+=({ArrowRight:-65,ArrowLeft:65})[e.key]||0;ty+=({ArrowDown:-65,ArrowUp:65})[e.key]||0;draw();
+ }
+});
+$$('[data-ico]').forEach(el=>el.insertAdjacentHTML('afterbegin',ico(el.dataset.ico)));
+$('#branches').innerHTML=['tout','a','m','t','v'].map(k=>`<button data-mode="${k}" aria-label="${captions[k]}" class="${k}">${k==='tout'?ico('map'):'<i class="dot"></i>'}<span>${captions[k]}</span></button>`).join('');
+$$('[data-mode]').forEach(el=>el.onclick=()=>go(el.dataset.mode));
+$('#brand').onclick=()=>go('tout');$('#guide').onclick=guide;$('#compare').onclick=()=>compare(chosen||'norme');
+$('#full').onclick=()=>go(mode==='tout'?'accueil':'tout');
+$('#read').onclick=readingZoom;$('#plus').onclick=()=>zoomTo(scale*1.25);$('#minus').onclick=()=>zoomTo(scale/1.25);$('#fit').onclick=fit;$('#level').onclick=()=>zoomTo(1);
+// Conserver la préférence du site, y compris au retour depuis son cache.
+window.addEventListener('pageshow', event=>{
+ if (!event.persisted) return;
+ try {
+  const wantsDark=localStorage.getItem('theme')==='dark';
+  if(wantsDark!==(document.documentElement.dataset.theme==='dark'))$('[data-action=theme]').click();
+ } catch(e) {}
+});
+let rez;window.addEventListener('resize',()=>{cancelAnimationFrame(rez);rez=requestAnimationFrame(()=>{origin=null;rebuild();if(chosen)focusNode(chosen,true);else fit()})});
+go('tout');
+
+</script>
+</body>
+</html>
