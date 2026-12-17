@@ -5,7 +5,7 @@
   <script>try{var d=document.documentElement;if(localStorage.getItem("theme")==="dark")d.setAttribute("data-theme","dark");if(/^(fr|rcf)$/.test(localStorage.getItem("lang"))){d.classList.add("i18n-pending");setTimeout(function(){d.classList.remove("i18n-pending")},2500)}}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Agrégation — Samuel Chan-ashing</title>
-  <meta name="description" content="Développements pour l’agrégation externe de mathématiques (option A, probabilités-statistique), par Samuel Chan-ashing.">
+  <meta name="description" content="Atlas interactif des espaces, développements et leçons pour l’agrégation externe de mathématiques, option A, par Samuel Chan-ashing.">
   <meta name="theme-color" content="#f0ebe3">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -44,6 +44,26 @@
         <p>J’ai préparé l’agrégation externe 2023 de mathématiques en option A (probabilités-statistique). Mes documents sont encore en cours d’écriture, mais en attendant, les sites de <a href="https://perso.eleves.ens-rennes.fr/people/geoffrey.deperle/accueil.html" target="_blank" rel="noopener">Geoffrey Deperle</a> et de <a href="https://perso.eleves.ens-rennes.fr/people/bastien.lecluse/" target="_blank" rel="noopener">Bastien Lecluse</a> sont incontournables pour l’agrégation !</p>
       </div>
     </header>
+
+    <section class="section" id="atlas" aria-labelledby="cartes-h" lang="fr" data-no-i18n>
+      <h2 class="section-head" id="cartes-h">Cartes interactives</h2>
+      <a class="latest feature" href="atlas-espaces.html">
+        <span class="feature-icon" aria-hidden="true">
+          <svg width="54" height="54" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M23 27C15 26 17 14 10 14M41 27C49 26 47 14 54 14M23 37C15 38 17 50 10 50M41 37C49 38 47 50 54 50"/>
+            <g fill="currentColor" stroke="none"><circle cx="10" cy="14" r="4"/><circle cx="54" cy="14" r="4"/><circle cx="10" cy="50" r="4"/><circle cx="54" cy="50" r="4"/></g>
+            <circle cx="32" cy="32" r="11"/>
+            <path d="M28 38h7.5l1-2m-7 2 4-12m-2.5 0h8l-.5 2m-7 4h5"/>
+          </svg>
+        </span>
+        <span class="latest-body">
+          <span class="latest-date">Algèbre, mesure, topologie et analyse</span>
+          <span class="latest-title" style="text-transform:none">Atlas des espaces</span>
+          <span class="latest-sub">Explore les liens entre 31 notions et compare deux espaces.</span>
+        </span>
+        <span class="round" aria-hidden="true"><svg class="icon"><use href="#i-chev-r"/></svg></span>
+      </a>
+    </section>
 
     <section class="section" aria-labelledby="modelisation-h">
       <h2 class="section-head" id="modelisation-h">Modélisation</h2>
